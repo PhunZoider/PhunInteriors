@@ -10,7 +10,7 @@ PhunZones, PhunServer2...). GitHub org: `PhunZoider`.
 
 **The registry was reshaped, and has since run in game without a full test
 pass.** Rooms, bindings and blueprints all changed shape -- see "A room is a
-contract" in Architecture. `Tests/run.sh` is green across 1079 checks, which is
+contract" in Architecture. `Tests/run.sh` is green across 1136 checks, which is
 real verification of the logic and no verification at all that PZ agrees. A
 dedicated server log of 2026-11-01 has it booting 94 rooms, 1190 slots and 93
 bindings, entering through vehicles and capturing a slot, with the room window
@@ -272,7 +272,7 @@ Contents/mods/PhunInteriors/common/
   media/lua/shared/PhunInteriors/    core, tools, registry, bounds, defaults,
                                     reservoir, holders, overrides, json, boarding,
                                     compat_whennyago, compat_phunzones,
-                                    compat_rsemitruck, compat_alife
+                                    compat_rsemitruck, compat_alife, site
   media/lua/server/PhunInteriors/    slots, transit, leash, manifest, scrub,
                                     weight, power, harden, removal, admin,
                                     author, rainwater, loot, store, phunzones,
@@ -305,6 +305,17 @@ Contents/mods/PhunInteriors/common/
                                     16MB, tracked, binary -- see .gitattributes
   media/phuninteriors.tiles          our own tiledefs, incl. the black lid tile
 
+Contents/mods/PhunInteriorsRealUSA/common/
+                                   the Real USA sub-mod, id phuninteriors_rusa,
+                                   require=phuninteriors,RealUSA. Tracked:
+                                   mod.info and art only. Its map,
+                                   media/maps/phuninteriors_rusa, is GENERATED
+                                   into Zomboid\mods by scripts/rusamap.pl
+                                   and never committed. See Dependencies.
+RealUSA/                           workshop.txt and preview.png for that mod's
+                                   own Workshop item. deploy.cmd strips this
+                                   folder from the main item's staging.
+
 Tests/run.sh                       syntax check + specs; the whole test suite
 Tests/lua/stubs.lua                PZ globals, faked just enough to load
 Tests/lua/*_spec.lua               registry placement/links, allocation order,
@@ -324,11 +335,14 @@ Tests/lua/*_spec.lua               registry placement/links, allocation order,
                                    map has no room for, boarding points,
                                    the lock check, closing doors, AVCS, and
                                    a safehouse respawn off the floor,
-                                   and two players on one client
+                                   two players on one client, and which
+                                   copy of the map a world loaded
 Tests/root/PhunInteriors/common/   overlay carrying the test ids, applied by
                                    deploy.cmd to build PhunInteriorsTest. The
                                    path must mirror the live mod folder or the
                                    overlay silently does nothing.
+Tests/root/PhunInteriorsRealUSA/   the same for the sub-mod; its require names
+                                   phuninteriorstest, not phuninteriors.
 Tests/workshop.txt                 dev Workshop item text
 
 scripts/                           deploy.cmd, map.cmd, tighten.cmd, viewpointpack.cmd and every
@@ -336,7 +350,7 @@ scripts/                           deploy.cmd, map.cmd, tighten.cmd, viewpointpa
                                    rooms, zombies, cells, methods, body,
                                    gendefaults, vehicledoc, tighten,
                                    blackroof, blackground, innerwalls,
-                                   viewpointpack).
+                                   viewpointpack, rusamap).
                                    Run from the repo root.
 Docs/*.md                          user-facing docs, linked from README.md
                                    and workshop.txt
@@ -2117,6 +2131,9 @@ B41 tutorial applies.
 | **Object modData survives a save and a reload, and `AddSpecialObject` adds to `square.objects` as well as `specialObjects`.** A key written client side and left through a quit to the main menu came back intact on both a tent and the floor beneath it. `IsoObject.transmitModData` addresses a plain object by `square:getObjects():indexOf(object)` (`MovingObject.set`, objectType 1), and in single player both network flags are false so it falls through to `flagForHotSave()`. | A world object can hold a durable lease id across a save, a reload and a chunk unload, which a **vehicle cannot** — see the vehicle modData row. So a non-vehicle holder needs neither position keying nor the client-side identity workaround the exit handshake exists for. It does **not** survive being picked up; see the next row, which is the one that decides the design. |
 | **modData does not survive a tent being picked up, and whether it does depends on which tile was clicked.** Every tent carries the `ForceSingleItem` tile property, and that branch of `ISMoveableSpriteProps:pickUpMoveable` builds a fresh item from the anchor sprite and puts modData on it in exactly one place: `if instanceof(obj, "IsoThumpable") then self:saveThumpableParameters(item:getModData(), obj) end`, where `obj` is the object on the **clicked** square. The per-tile `pickUpMoveableInternal` calls run with `createItem = false`, so the items that *do* carry `movableData` are built and thrown away. And a single TentGreen is both classes at once — `camping_04_103` is an `IsoThumpable`, `camping_04_100` is not. | Picking a tent up by one corner carries its whole modData and by another carries **nothing at all**, not even `movableData`. Writing the id to every tile does not help: what is tested is the clicked tile's *class*, not whether it holds the id. So a lease must **never depend on surviving a pickup** — a tent put back down would mint a fresh id, take a different room, and leave the old one leased to an id nothing carries until reclaim took it, which is a tenant's belongings quietly disappearing. Refusing the pickup is what makes this moot; see "Known gaps" #11. |
 | **Finding the generator that powers a square.** `IsoGridSquare.getGenerator()` returns the generator standing on that square and reads `getSpecialObjects()`, so it is one list lookup. `IsoGenerator.isPoweringSquare(gx, gy, gz, x, y, z)` is static and **pure geometry** -- `IsoUtils.DistanceToSquared <= generatorRadius�` plus a vertical range -- with no activation test in it; `generatorRadius` and `generatorVerticalPowerRange` are set from `SandboxVars.GeneratorTileRange` / `GeneratorVerticalPowerRange` by `setGeneratorRange`. `IsoChunk.isGeneratorPoweringSquare` walks `generatorsTouchingThisChunk`, a list of positions the chunk only carries while a generator is activated, and `IsoGenerator.AllGenerators` is a static list of every loaded one. Vanilla lua uses **none** of these, and pairs `setFuel` with `generator:sync()` (`ISAddFuel:complete()`). | So `square:haveElectricity()` true already implies an activated generator in range, which makes it the gate and not the walk: `Power.syncObject` asks it first and only then rings outward with `getGenerator()` to find which one to bill. Nearest first, so several generators resolve to the one the tenant parked closest. `AllGenerators` would be cheaper still and is deliberately not used -- it is a static field rather than a method, nothing in vanilla lua reads one, and the ring walk is bounded by a sandbox radius anyway. |
+| **Two maps that half overlap can crash the world load, with neither one wrong on its own.** `LotHeader.getZombieIntensityForChunk(header, cx, cy)` walks `IsoLot.MapFiles` from the header's own map downward. For each map it converts the chunk to a B41 300-square cell and asks `MapFiles.bgHasCell300`, and the first map that answers yes is asked `getLotHeader(cellX, cellY)` for the exact 256 cell, then `getZombieIntensity` on the result **with no null check**. `MapFiles.postLoad` sets `bgHasCell300` for a 300 cell when the map has the 256 cell at `floor(c * 300 / 256)` AND its diagonal neighbour, so it is a coarse flag that can be true where the map lacks the very cell asked about. | Reported with Real USA (3829712469) listed ahead of `phuninteriors`: Real USA's own flag fails at its cell 92,48 beside its holes at 92,47 and 93,45..47, ours passes, we ship no 92,48, and the load logs `"lotHeader2" is null`. Reproduced by simulating this method over the real cell lists (38 failing lookups, all in 92,48; none in the other order). It cannot be fixed from Lua, so the answer is to never share a 300 cell with another map: see Real USA in Dependencies. |
+| **A map whose `lots=` names a map that is not installed becomes a world of its own.** `MapGroups.handleMapDirectory` keeps any map folder of an ENABLED mod whatever its `lots=` says, `getDirsRecursively` silently skips a `lots=` target it cannot find, and `findGroupWithAnyOfTheseDirectories` then finds no group sharing a directory, so a new group is made. Only enabled mods are walked (`createGroups(ActiveMods, ...)`). | A second map folder pointing at an optional world cannot be bundled in the main mod: every player without that world would get an extra world to pick, and `IsoMetaGrid.getLotDirectories` throws `GameMap is DEFAULT but there are multiple worlds to choose from` wherever the map is left at DEFAULT. Hence the Real USA copy is its own mod with `require=RealUSA`, which cannot be enabled without that world. |
+| **`getLotDirectories()` is the world's `Map=` with every `lots=` chain walked, and it can throw.** It is `IsoWorld.instance.metaGrid.getLotDirectories()`; `metaGrid` is built in `IsoWorld`'s constructor, so the call is safe early, and it reads `GameClient.gameMap` / `GameServer.gameMap` into `Core.gameMap` each time rather than caching. With the map still `DEFAULT` and more than one map group it throws a `RuntimeException`. | `Site.lotDirectories` wraps it in `pcall` and treats a throw as unknown, and `Site.current` never caches unknown. Because it walks `lots=`, listing `phuninteriors` anywhere pulls `Muldraugh, KY` in with it, which is how our map dragged vanilla Kentucky into a Real USA world. |
 
 ### Checking an API call before you use it
 
@@ -2431,6 +2448,70 @@ cells are actually towns.
   `isEnterBlocked` row in the API table. Its mod.info says new single player
   saves only and lists its MP build as incompatible; whether the MP build uses
   the same script names is unchecked. Never run in game; Known gaps #26.
+- **Real USA (3829712469) gets a shifted copy of our map, as a mod of its
+  own.** Real USA is a world of its own (cells 11..460 x 10..293, no
+  `lots=Muldraugh, KY`) with land on 18 of our 20 cells, so `phuninteriors`
+  cannot load there: listed after Real USA it crashes the load (the
+  `bgHasCell300` row in the API table), listed before it replaces 20 Real USA
+  cells, and either way its `lots=` drags vanilla Kentucky in. The answer is
+  the RV Interior patch's (3834461809): the same lotpacks renamed to cells
+  outside Real USA, with `lots=Real USA Country`. Ours sits
+  `Site.SHIFT_CELLS` (260) cells south, at 87..92 x 306..309, which shares no
+  300 cell with Real USA and is clear of that patch's 487 and beyond.
+  - `scripts/rusamap.pl` builds it from the real map at every deploy, reading
+    the shift out of `site.lua`. A cell's position is only in its file names
+    (`tiles.pl` and `rooms.pl` already rely on that), so it is a rename plus
+    the `y =` lines of `objects.lua`. Never commit or hand edit the output.
+  - It ships as **PhunInteriors - Real USA** (`phuninteriors_rusa`), with
+    `require=phuninteriors,RealUSA`, in a **Workshop item of its own**,
+    "PhunInteriors: Real USA", staged by `deploy.cmd` into
+    `Workshop\PhunInteriorsRealUSA` from `RealUSA/workshop.txt` and
+    `RealUSA/preview.png`. Its own item so nobody without Real USA downloads a
+    second copy of the map; there is no dev item for it. It cannot be a second
+    folder in the main mod either; see the MapGroups row in the API table.
+    The `\` many mods put before each required id is optional:
+    `ChooseGameInfo.readModInfoAux` does `replace("require=", "")`, then
+    `replace("\\", "")`, then `split(",")`, and the same for `incompatible=`.
+    It trims nothing, so a space after a comma requires a mod whose id starts
+    with a space, which nothing satisfies.
+  - **The Lua stays in the main mod, deliberately.** The warning that matters
+    most is for a Real USA world listing plain `phuninteriors`, which is by
+    definition somebody without the compat mod, and the shift has to happen
+    inside `registerRoom` as `defaults.lua` registers, which a hook from
+    another mod could only race. With the copy not loaded it moves nothing.
+  - It is in THIS repo rather than one of its own because everything it is
+    made from is here: the map, the shift in `site.lua`, the Lua that reads
+    it. A second repo would be a mod.info and a description, and a map re-cut
+    here would need a separate redeploy there or every Real USA room is
+    refused.
+  - `shared/PhunInteriors/site.lua` reads `getLotDirectories()` and moves
+    every location inside the family block (cells 87..92 x 46..49) by the
+    shift, in `normaliseLocations`. `Core.roomDefs` keeps the Kentucky
+    numbers, so revert and overrides go back through the same line, and a
+    location already outside the block (an edit made in a Real USA world) is
+    not moved twice. The PhunZones void and `zones.lua`'s `objects.lua` path
+    follow it too.
+  - `MapCheck.report` logs, and `MapCheck.alert` tells everybody (admins what
+    to fix, others that interiors are off), the three wrong lists:
+    `phuninteriors` in a Real USA world, both listed, and
+    `phuninteriors_rusa` in a world that also loads Muldraugh, KY.
+  - **And while one stands, nobody enters.** `MapCheck.slotOnMap` answers
+    false for every slot, which reaches allocation, reclaim and refusal
+    messages (`MapCheck.missingKey`), and keeps leases as a missing `Map=`
+    line does. It is not a warning because the room test cannot see this
+    case: with Real USA ahead of `phuninteriors`, Real USA wins our cells and
+    its houses answer `countRoomsIntersecting`, so a tenant would be ported
+    into a stranger's building and cache it as their room. `acquireIn` checks
+    before its renewal shortcut and `placeInside` is the backstop for every
+    path that hands back a lease without asking (a shared lease joined, a
+    full cab bouncing back in). No admin exemption, for the usual reason.
+    Leaving and `Transit.recover` never ask, so nobody is held inside.
+  - PhunTaxi (87,49) and PhunRooms (88,49) are inside the block, so their
+    rooms move too and are refused by the map check until they ship a shifted
+    cell. Left in place, they would lease Real USA houses.
+  - `author.lua` reads coordinates off the player's feet, so a room authored
+    in a Real USA world comes out at Real USA coordinates. Author in Kentucky.
+  - Never run in game; Known gaps #31.
 - **Project Viewpoint (3809306528) needs nothing of its own, only two habits
   in our menus.** It is a ZombieBuddy Java renderer with a first person [F]
   menu built in `Viewpoint_Interact.lua` by harvesting vanilla's menus. For a
@@ -3354,7 +3435,7 @@ cells are actually towns.
    about.
 5. **The reshaped registry has run in game, without a full pass.** Rooms,
    bindings, per-slot blueprint capture and the nullable generator are all
-   covered by `Tests/lua/` -- 1079 checks, all green -- which is real verification
+   covered by `Tests/lua/` -- 1136 checks, all green -- which is real verification
    of the logic and no verification at all that PZ agrees. In particular:
    - **Capture is load bearing and is confirmed working**, on a dedicated
      server on 2026-11-01: `captured slot for phun.room.Camper_Medium#2: 53
@@ -4143,6 +4224,36 @@ cells are actually towns.
       whether the room's power comes straight back on the replacement.
     - **The zombie radius.** `SoundRadius = 1` only applies if the sprite maps
       to our item, which needs `getItemsTag(GENERATOR)` to see it.
+
+31. **Real USA support has never run in game.** Reported 2026-11-13 as
+    `"lotHeader2" is null` at `LotHeader.getZombieIntensityForChunk`; see Real
+    USA in Dependencies. `site_spec.lua` covers the shift, its block edges, an
+    unreadable list, each wrong `Map=` and the admin alert, and the registry
+    hook, the block test and the never-cache-unknown rule were each confirmed
+    to fail when broken. A simulation of the engine's lookup over the real
+    cell lists finds no failing lookup with `phuninteriors_rusa` in any order,
+    with or without the RV patch. What only the game can say, in rough order
+    of risk:
+    - **Whether the renamed lotpacks load where they are named.** The RV
+      patch's working claim is the evidence, plus our own tools reading the
+      cell from the name. If anything inside a lotheader or chunkdata carries
+      the cell, rooms would be missing and the map check would say so.
+    - **Whether Real USA's Java (ZombieBuddy) copes with cells outside its
+      country.** It reads `rusa_cells.json` and climate data by position.
+    - **Whether `getLotDirectories()` is readable when `defaults.lua`
+      registers**: `OnInitGlobalModData` server side, the first `OnTick` on a
+      client. If it is not, every room registers at Kentucky coordinates in a
+      Real USA world and the map check refuses them all.
+    - **Real USA's own world-select screen** (`RUSA_WorldSelect.lua`), which
+      may build `Map=` itself rather than the vanilla way, in which case single
+      player needs the same `Map=` rule as a server.
+    - **A Real USA world that listed `phuninteriors` before this**, and lived:
+      its rooms move and come back empty. Documented in `Docs/admin.md`.
+    - **The `placeInside` backstop for a wrong `Map=`** has no spec: it needs
+      the transit path. The allocation refusal and `acquireIn`'s are covered
+      and were confirmed to fail with the guard removed. Its tell would be a
+      tenant getting in through a shared lease or a cab bounce while the boot
+      log says every room is refused.
 
 ## v2, deliberately not in v1
 

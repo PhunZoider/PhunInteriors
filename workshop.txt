@@ -51,6 +51,7 @@ description=[h2]For server owners[/h2]
 description=[list]
 description=[*][b]Set AntiCheatSpeed=4 in your server .ini[/b] or the game kicks players for every trip in or out.
 description=[*]Add phuninteriors to the Map setting, before Muldraugh: [b]Map=phuninteriors;Muldraugh, KY[/b]
+description=[*][b]Playing Real USA?[/b] Also subscribe to [b]PhunInteriors: Real USA[/b], enable [b]PhunInteriors - Real USA[/b] and use [b]phuninteriors_rusa[/b] in Map= instead of phuninteriors. Never both. [url=https://github.com/PhunZoider/PhunInteriors/blob/main/Docs/admin.md#real-usa]Details[/url]
 description=[*]Every constraint is a sandbox option: entry time, zombie gathering, weight, battery drain, how long a room is protected, unbreakable walls.
 description=[*]An in-game room window for admins: port into any room, reset, scrub or reassign it, open or close it, and remap vehicles and edit rooms live. Edits save to PhunInteriors.json as a patch, so mod updates still reach the rest.
 description=[*]No required mods. PhunServer2 adds an /interiors chat command, and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2957935793]Another Vehicle Claim System[/url] claims are respected.

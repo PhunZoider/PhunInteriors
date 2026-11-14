@@ -1,0 +1,10 @@
+name=PhunInteriors - Real USA
+id=phuninteriors_rusa
+author=UburGeek
+description=Enable ONLY in a Real USA world. It moves the PhunInteriors map clear of Real USA. Put phuninteriors_rusa in Map= instead of phuninteriors.
+poster=poster.png
+icon=icon.png
+versionMin=42.0.0
+category=map
+require=phuninteriors,RealUSA
+ 

@@ -1,0 +1,9 @@
+name=PhunInteriors Dev - Real USA
+id=phuninteriors_rusatest
+author=UburGeek
+description=Dev build. Enable ONLY in a Real USA world: it moves the PhunInteriors map clear of Real USA. Put phuninteriors_rusa in Map= instead of phuninteriors.
+poster=poster.png
+icon=icon.png
+versionMin=42.0.0
+category=map
+require=phuninteriorstest,RealUSA

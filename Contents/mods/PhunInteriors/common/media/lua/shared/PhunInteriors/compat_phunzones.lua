@@ -23,7 +23,28 @@
 -- data" is a bare `return { ... }` with no requires of its own, so reaching it
 -- first from here is safe, and require hands PhunZones the same table.
 require "PhunInteriors/core"
+local Site = require "PhunInteriors/site"
 local Core = PhunInteriors
+
+-- Cells 87,46 to 92,47, then 87,48 to 91,48, then 89,49 to 91,49: the L that
+-- is left after 87,49 went to PhunTaxi and 88,49 to PhunRooms, plus 92,46 and
+-- 92,47 down its east side. PhunZones' rects are inclusive at both ends,
+-- unlike the half open NoPowerOrWater zones in objects.lua, so each ends on
+-- x255/y255. Kentucky coordinates; placeZone moves them with the map.
+local KENTUCKY_POINTS = {{22272, 11776, 23807, 12287}, {22272, 12288, 23551, 12543}, {22784, 12544, 23551, 12799}}
+
+-- Writes the points for whichever copy of the map this world loaded, into the
+-- table PhunZones will read. In place, so a second call after the map list
+-- becomes readable corrects the first.
+local function placeZone(zone)
+    local points = {}
+    for i, p in ipairs(KENTUCKY_POINTS) do
+        local x1, y1 = Site.relocate(p[1], p[2])
+        local x2, y2 = Site.relocate(p[3], p[4])
+        points[i] = {x1, y1, x2, y2}
+    end
+    zone.points = points
+end
 
 -- PhunZones' key for the block. Kept as it was when PhunZones shipped it, so
 -- an admin override written against that key still lands.
@@ -51,15 +72,16 @@ if phunZonesActive() then
             order = 1000,
             zeds = "remove",
             -- Shown as the zone the holder is in. See the header.
-            isVoid = true,
-            -- Cells 87,46 to 92,47, then 87,48 to 91,48, then 89,49 to
-            -- 91,49: the L that is left after 87,49 went to PhunTaxi and
-            -- 88,49 to PhunRooms, plus 92,46 and 92,47 down its east side.
-            -- PhunZones' rects are inclusive at both ends, unlike the half
-            -- open NoPowerOrWater zones in objects.lua, so each ends on
-            -- x255/y255.
-            points = {{22272, 11776, 23807, 12287}, {22272, 12288, 23551, 12543}, {22784, 12544, 23551, 12799}}
+            isVoid = true
         }
+        local zone = zones[ZONE_KEY]
+        placeZone(zone)
+        -- The map list may not be readable this early. OnInitGlobalModData is
+        -- before PhunZones' first read on either side (OnServerStarted, the
+        -- client's first tick), and by then it always is.
+        Events.OnInitGlobalModData.Add(function()
+            placeZone(zone)
+        end)
         state.active = true
     else
         Core.logLn("PhunZones2 is active but PhunZones/data did not load; no interior zone registered")

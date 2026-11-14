@@ -584,6 +584,20 @@ end
 
 -- `extra` is only for the OnEnter payload; see visitInfo.
 local function placeInside(player, assignment, occupancy, extra)
+    -- Map= names the wrong copy of our map for this world (site.lua), so the
+    -- coordinates may be somebody else's ground and anything cached there is
+    -- stranded once it is fixed. Allocation already refuses through
+    -- MapCheck.slotOnMap; this is the backstop for the paths that hand back a
+    -- lease without asking it -- an admin re-entering a slot they hold, a
+    -- shared lease being joined, a full cab bouncing back in. The lease is
+    -- kept: it is the list that is wrong, not the room.
+    if MapCheck.listProblem() then
+        Core.debugLn("refused " .. tostring(assignment.room) .. "#" .. tostring(assignment.index) ..
+                         ": Map= is wrong for this world")
+        notify(player, "IGUI_PhunInteriors_MapListRefused", true)
+        return false
+    end
+
     local room = Core.rooms[assignment.room]
     local spawn = Core.slotSpawn(room, assignment.index)
     if not spawn then
@@ -893,7 +907,7 @@ function Transit.enterObject(player, object, anchor)
                 if not Slots.isOpen(roomId) then
                     why = "IGUI_PhunInteriors_RoomClosed"
                 elseif not MapCheck.roomOnMap(roomId) then
-                    why = "IGUI_PhunInteriors_RoomNotInWorld"
+                    why = MapCheck.missingKey()
                 end
                 notify(player, why, true)
             end

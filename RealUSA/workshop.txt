@@ -1,0 +1,37 @@
+version=1
+id=3839413176
+title=PhunInteriors: Real USA
+description=[h1]Take your home on the road. Coast to coast.[/h1]
+description=
+description=[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3829712469]Real USA[/url] gives you the whole lower 48: the interstates, a thousand towns, the Rockies, the deserts, the Plains, and every mile of it crawling with the dead. [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3812500419]PhunInteriors[/url] gives you somewhere to live while you cross it.
+description=
+description=Park the camper at a rest stop outside Albuquerque, step through the side door and you are in your own furnished room: the bed you slept in last night, the pantry you stocked in Texas, the loot you hauled out of a Kansas hardware store. Lock up, drive on, and it all comes with you.
+description=
+description=[h2]Life on the road[/h2]
+description=[list]
+description=[*][b]An RV that is really a home.[/b] Campers, caravans, motorhomes, box trucks, school buses and boats all open onto a real room, furnished to fit. 94 of them across 311 vehicles.
+description=[*][b]Everything you own travels with you.[/b] A room belongs to its vehicle. Drive from Oregon to Florida and your stash is waiting behind the same door.
+description=[*][b]Swap drivers without stopping.[/b] Walk out the front of the room into a free seat in the cab while somebody else keeps the wheels turning.
+description=[*][b]Your own lights, off your own battery.[/b] The room runs off the vehicle. Keep it charged and the fridge stays cold through the Nevada heat.
+description=[*][b]A safe night's sleep, mostly.[/b] Nothing gets in while you are inside. But the longer you stay, the more of them are waiting when you step back out.
+description=[/list]
+description=
+description=[h2]Setup[/h2]
+description=[list]
+description=[*]Enable [b]PhunInteriors[/b], [b]Real USA[/b] and [b]PhunInteriors - Real USA[/b].
+description=[*]In Map=, use [b]phuninteriors_rusa[/b] [u]instead of[/u] phuninteriors. Never both. For example: [b]Map=Real USA Country;...;phuninteriors_rusa[/b]
+description=[*]On a server, set [b]AntiCheatSpeed=4[/b] in your .ini, as PhunInteriors asks.
+description=[/list]
+description=Get Map= wrong and the server log says so at startup, and admins are told as they log in.
+description=
+description=[h2]Why a separate mod?[/h2]
+description=Real USA is a world of its own, and it has land right where the PhunInteriors rooms normally sit. This mod carries the same rooms moved somewhere Real USA does not reach, and PhunInteriors finds them on its own. If you are not playing Real USA, you do not need it.
+description=
+description=[h2]Good to know[/h2]
+description=[list]
+description=[*]Already ran PhunInteriors in a Real USA world without this? Your vehicles keep their rooms, but the rooms come back empty: what was in them was saved on Real USA's ground.
+description=[/list]
+description=
+description=[url=https://github.com/PhunZoider/PhunInteriors/blob/main/Docs/admin.md#real-usa]Full details for server owners[/url]
+tags=Build 42;Map;Vehicles;Multiplayer
+visibility=public

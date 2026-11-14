@@ -28,7 +28,16 @@ Core.modules.zones = Zones
 -- seven arguments is what vanilla uses for exactly those.
 -- ---------------------------------------------------------------------------
 
-Zones.file = "media/maps/phuninteriors/objects.lua"
+local Site = require "PhunInteriors/site"
+
+-- Nil unless a spec pins one. Otherwise the objects.lua of whichever copy of
+-- the map this world loaded, since the Real USA copy has its rectangles
+-- shifted with its cells (see site.lua).
+Zones.file = nil
+
+function Zones.path()
+    return Zones.file or ("media/maps/" .. (Site.current() or Site.KENTUCKY) .. "/objects.lua")
+end
 
 Zones.HEALS = {
     NoPower = true,
@@ -40,12 +49,13 @@ Zones.HEALS = {
 -- global as it found it, since vanilla's loader and other mods use the same
 -- name. Nil and a reason when the file is missing or throws.
 function Zones.read()
-    if fileExists and not fileExists(Zones.file) then
-        return nil, "no " .. Zones.file
+    local file = Zones.path()
+    if fileExists and not fileExists(file) then
+        return nil, "no " .. file
     end
     local saved = objects
     objects = {}
-    local ok, err = pcall(reloadLuaFile, Zones.file)
+    local ok, err = pcall(reloadLuaFile, file)
     local loaded = objects
     objects = saved
     if not ok then
@@ -107,13 +117,13 @@ end
 function Zones.check()
     local list, err = Zones.read()
     if not list then
-        Core.logLn("zones: could not read " .. Zones.file .. ": " .. tostring(err))
+        Core.logLn("zones: could not read " .. Zones.path() .. ": " .. tostring(err))
         return
     end
     local had, healed, failed = Zones.heal(list)
     if healed > 0 then
         Core.logLn(string.format("zones: this save was missing %d of %d power/water zone(s) from %s, " ..
-                                     "registered them again", healed, #list, Zones.file))
+                                     "registered them again", healed, #list, Zones.path()))
     end
     for _, line in ipairs(failed) do
         Core.logLn("zones: could not register " .. line .. ", rooms under it stay on the mains")

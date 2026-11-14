@@ -3,6 +3,7 @@ if isClient() then
 end
 require "PhunInteriors/registry"
 require "PhunInteriors/tools"
+local Site = require "PhunInteriors/site"
 local Core = PhunInteriors
 local MapCheck = {}
 Core.modules.mapcheck = MapCheck
@@ -37,7 +38,15 @@ Core.modules.mapcheck = MapCheck
 -- would be this mod breaking itself on a guess.
 -- ---------------------------------------------------------------------------
 
-MapCheck.DIR = "phuninteriors"
+-- The folder this world should list. The Kentucky one unless the world is
+-- Real USA's, which takes a shifted copy of its own; see site.lua.
+function MapCheck.dir()
+    local dirs = Site.lotDirectories()
+    if dirs and dirs[Site.REAL_USA_WORLD] then
+        return Site.REAL_USA
+    end
+    return Site.KENTUCKY
+end
 
 -- "x,y,z,w,h" of a slot's floor -> true/false. Keyed by geometry rather than
 -- room and index, so an editor move is a different key and is asked afresh.
@@ -48,8 +57,46 @@ local function grid()
     return world and world.getMetaGrid and world:getMetaGrid() or nil
 end
 
+local listChecked, listProblem
+
+--- The first thing wrong with this world's Map= as far as our map goes, or
+--- nil. Asked once the list can be read and remembered after that, since a
+--- world's map list cannot change while it runs.
+function MapCheck.listProblem()
+    if listChecked then
+        return listProblem
+    end
+    if not Site.lotDirectories() then
+        return nil
+    end
+    listChecked = true
+    listProblem = Site.problems()[1]
+    return listProblem
+end
+
+--- Which message a player refused for a missing room should get: the wrong
+--- map list when that is the cause, so they can tell an admin what to fix.
+function MapCheck.missingKey()
+    if MapCheck.listProblem() then
+        return "IGUI_PhunInteriors_MapListRefused"
+    end
+    return "IGUI_PhunInteriors_RoomNotInWorld"
+end
+
 --- Does the map have a room over this slot? True when it cannot tell.
+--
+-- False for EVERY slot while Map= is wrong (Site.problems). The room test
+-- below cannot see that case: with Real USA ahead of `phuninteriors`, Real USA
+-- wins our cells and its houses answer "a room is here", so a tenant would be
+-- ported into a stranger's building and it would become their room. With ours
+-- ahead, the rooms are real, but whatever is put in them is stranded the day
+-- the server switches to the right map. So nobody goes in until it is fixed.
+-- Leases are kept, as for a missing Map= line, and leaving never asks this.
+-- No admin exemption: an admin port would cache the wrong cell just the same.
 function MapCheck.slotOnMap(roomId, index)
+    if MapCheck.listProblem() then
+        return false
+    end
     local room = Core.rooms[roomId]
     local floor = room and Core.slotFloor(room, index)
     if not floor then
@@ -88,21 +135,14 @@ function MapCheck.roomOnMap(roomId)
     return false
 end
 
---- Whether our map folder is in this world's map list. Nil when unknown.
+--- Whether either copy of our map is in this world's map list. Nil when
+--- unknown.
 function MapCheck.installed()
-    if not getLotDirectories then
+    local dirs = Site.lotDirectories()
+    if not dirs then
         return nil
     end
-    local ok, dirs = pcall(getLotDirectories)
-    if not ok or not dirs then
-        return nil
-    end
-    for i = 0, dirs:size() - 1 do
-        if dirs:get(i) == MapCheck.DIR then
-            return true
-        end
-    end
-    return false
+    return (dirs[Site.KENTUCKY] or dirs[Site.REAL_USA]) and true or false
 end
 
 --- Every registered slot, sorted into present and missing.
@@ -131,6 +171,7 @@ function MapCheck.survey()
 end
 
 local last
+local problems = {}
 
 --- Log what is missing, once, after the world's map data is final.
 --
@@ -139,10 +180,30 @@ local last
 function MapCheck.report()
     last = MapCheck.survey()
     local installed = MapCheck.installed()
+    local dir = MapCheck.dir()
     if installed == false then
-        Core.logLn("WARNING: the " .. MapCheck.DIR .. " map is not in this world's map list. Every room this mod" ..
-                       " ships is refused until it is: add it to Map= ahead of Muldraugh, KY, e.g. " ..
-                       MapCheck.DIR .. ";Muldraugh, KY")
+        if dir == Site.REAL_USA then
+            Core.logLn("WARNING: this is a Real USA world and the " .. dir .. " map is not in its map list." ..
+                           " Every room this mod ships is refused until it is: enable the PhunInteriors - Real" ..
+                           " USA mod and add " .. dir .. " to Map=.")
+        else
+            Core.logLn("WARNING: the " .. dir .. " map is not in this world's map list. Every room this mod" ..
+                           " ships is refused until it is: add it to Map= ahead of Muldraugh, KY, e.g. " ..
+                           dir .. ";Muldraugh, KY")
+        end
+    end
+    -- A wrong list, as against a missing one. Logged every boot, because a
+    -- server running like this is damaging somebody else's map, not only ours.
+    problems = Site.problems()
+    for _, problem in ipairs(problems) do
+        Core.logLn("WARNING: " .. problem.text)
+    end
+    -- Every slot reads as missing while the list is wrong, which is the list's
+    -- doing and not the map's, so the per cell dump below would only bury the
+    -- one line that says what to fix.
+    if MapCheck.listProblem() then
+        Core.logLn("WARNING: every room is refused until Map= is fixed. Nobody already inside is held there.")
+        return last
     end
     if last.missing == 0 then
         Core.debugLn(string.format("map: all %d registered slot(s) have a room on the map", last.slots))
@@ -180,6 +241,17 @@ function MapCheck.alert(player)
     if not last then
         MapCheck.report()
     end
+    -- A wrong list refuses every room, so everybody hears it, as for a map
+    -- that is missing outright: admins what to fix, everybody else that the
+    -- interiors are off and why, rather than finding out one vehicle at a time.
+    if problems[1] or MapCheck.listProblem() then
+        Core.respond(player, Core.commands.notify, {
+            text = Core.tools.isAdmin(player) and "IGUI_PhunInteriors_MapListWrong" or
+                "IGUI_PhunInteriors_MapListRefused",
+            warning = true
+        })
+        return
+    end
     if last.missing == 0 then
         return
     end
@@ -201,6 +273,8 @@ end
 function MapCheck.reset()
     known = {}
     last = nil
+    problems = {}
+    listChecked, listProblem = nil, nil
 end
 
 return MapCheck

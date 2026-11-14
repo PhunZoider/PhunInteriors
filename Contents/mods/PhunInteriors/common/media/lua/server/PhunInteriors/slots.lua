@@ -417,7 +417,7 @@ function Slots.acquire(vehicleId, vehicle)
             -- the usual cause is a Map= line that went missing, and the room
             -- and everything in it come back with it.
             if not MapCheck.slotOnMap(existing.room, existing.index) then
-                return nil, "IGUI_PhunInteriors_RoomNotInWorld"
+                return nil, MapCheck.missingKey()
             end
             existing.lastSeen = Core.now()
             return existing
@@ -534,7 +534,7 @@ function Slots.acquire(vehicleId, vehicle)
     if not anyMapped then
         Core.logLn("no room on the map for this holder: " .. table.concat(candidates, ", ") ..
                        " -- see the map warning at boot")
-        return nil, "IGUI_PhunInteriors_RoomNotInWorld"
+        return nil, MapCheck.missingKey()
     end
 
     -- Every room this vehicle could have is full. Take the one nobody has used
@@ -603,6 +603,12 @@ function Slots.acquireIn(vehicleId, roomId, index)
     local room = Core.rooms[roomId]
     if not room then
         return nil, "there is no room called " .. tostring(roomId)
+    end
+    -- Ahead of the renewal below, which would otherwise hand an admin back a
+    -- slot they hold without the map check ever being asked.
+    local wrong = MapCheck.listProblem()
+    if wrong then
+        return nil, wrong.text
     end
 
     local d = store()

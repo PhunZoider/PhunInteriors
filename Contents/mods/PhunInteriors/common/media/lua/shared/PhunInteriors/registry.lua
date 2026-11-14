@@ -10,6 +10,9 @@ require "PhunInteriors/boarding"
 -- Both are gone and nothing in this file calls Core.tools any more; overrides
 -- pulls tools in for itself.
 require "PhunInteriors/overrides"
+-- Which copy of the map this world loaded; normaliseLocations moves every
+-- location in the family block with it.
+local Site = require "PhunInteriors/site"
 local Core = PhunInteriors
 
 -- ---------------------------------------------------------------------------
@@ -114,9 +117,15 @@ local function normaliseLocations(id, def)
             warn("room '" .. id .. "' location " .. index .. " has no position")
             return
         end
+        -- Written at Kentucky coordinates, placed wherever this world put the
+        -- map. Here rather than at each reader because a slot is read from a
+        -- dozen places and every one of them has to agree; the raw definition
+        -- in Core.roomDefs keeps the Kentucky numbers, so a revert or an
+        -- override re-registers through this same line.
+        x, y = Site.relocate(math.floor(x), math.floor(y))
         slots[index] = {
-            x = math.floor(x),
-            y = math.floor(y),
+            x = x,
+            y = y,
             z = math.floor(z)
         }
         table.insert(indices, index)

@@ -58,6 +58,52 @@ map (or one of its cells) was added, and another mod's map using the same
 cells. A world that went inside before the map was enabled has its own fix:
 see [existing-save.md](existing-save.md).
 
+## Real USA
+
+[Real USA](https://steamcommunity.com/sharedfiles/filedetails/?id=3829712469)
+is a world of its own, and it has land on the cells `phuninteriors` uses, so
+that map cannot go in a Real USA world. Listing it there crashes the world
+load with `NullPointerException: ... "lotHeader2" is null` at
+`LotHeader.getZombieIntensityForChunk`, or, in the other order, replaces part
+of Real USA with our rooms.
+
+For that there is a separate Workshop item, **PhunInteriors: Real USA**,
+holding one mod, **PhunInteriors - Real USA**. It carries the same rooms
+moved clear of Real USA, as a map called `phuninteriors_rusa`.
+Nobody else needs it, which is why it is not part of PhunInteriors itself.
+For a Real USA world:
+
+1. Subscribe to it, and enable both **PhunInteriors** and **PhunInteriors -
+   Real USA**. The game will not let you enable the second without Real USA.
+2. Use `phuninteriors_rusa` in `Map=`, and **not** `phuninteriors`. Real
+   USA's own template line plus ours:
+
+```
+Map=Real USA Country;RUSA Spawn 01 Pacific Northwest;...;phuninteriors_rusa
+```
+
+Every other world uses `phuninteriors` and leaves **PhunInteriors - Real USA**
+disabled. Never list both.
+
+The rooms follow whichever map the world loaded, so there is no setting to
+match. Three mistakes are caught: `phuninteriors` in a Real USA world, both
+maps listed, or `phuninteriors_rusa` in a world that also loads Muldraugh,
+KY. While any of them stands, **nobody can enter a room**, admins included.
+Letting them in would put players on ground that may belong to Real USA, and
+anything they left there would be lost once the list was fixed. Startup logs
+what to change, admins are told as they log in, and everybody else is told
+interiors are off. Nobody loses a room over it: leases are kept, anyone
+already inside can still walk out, and everything comes back once the line is
+fixed and the server restarted.
+
+Moving an existing Real USA world from `phuninteriors` to `phuninteriors_rusa`
+loses whatever was in the rooms, because their contents were saved in the old
+cells, which are Real USA's. Leases carry over: a vehicle that had a room has
+the same room, empty, in the new place. A Kentucky world is untouched by any of this.
+
+PhunTaxi and PhunRooms use cells inside Real USA too and do not ship a moved
+copy yet, so their rooms are refused in a Real USA world.
+
 ## The room window
 
 Open it from the **admin panel**, the **debug menu** (PhunInteriors), or the
