@@ -954,6 +954,11 @@ Each of these has a Known gap in CLAUDE.md saying what to watch for.
   or Camper - Large). The last two log `after a safehouse respawn`.
 - **AVCS (Dependencies).** A claimed vehicle's room is refused unless its trunk
   would open for you. Leaving is never refused.
+- **Minidoracat Vehicle Manager (Dependencies).** As a non-admin, a vehicle
+  somebody else claimed is refused with "Somebody else has claimed this
+  vehicle". Share Passenger only: still refused. Share Cargo: let in. An admin
+  is refused until override is on, and then the MVM log has `ADMIN_BYPASS`
+  naming PhunInteriors. Leaving is never refused.
 - **Boats (#26).** Needs BoatCore SP Gold. Enter from a seat and from a dock,
   leave by the door, and check you land in a seat rather than the water. The
   Enter slice appears exactly once while seated. Boarding from a dock must not

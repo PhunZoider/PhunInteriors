@@ -302,6 +302,10 @@ they need moving by hand. The log says when that happens.
   everything stored in it, so it is not worth doing for a cosmetic fault.
 - **Another Vehicle Claim System**, if installed, decides who may enter a
   claimed vehicle's room, by the same rule as its trunk.
+- **Minidoracat Vehicle Manager**, if installed, does the same through its
+  **Cargo** permission. A vehicle it has locked for a lapsed rental is locked
+  to its owner too, and an admin gets in only with override switched on in
+  its fleet window, which it logs as `ADMIN_BYPASS ... PhunInteriors`.
 - **Project A-Life** (mod id `ProjectALifeNPCs`), if installed, has its NPCs
   left out of the zombie checks. They are zombie bodies underneath, so without
   this a friendly NPC refused entry as "zombies too close" and the exit shove

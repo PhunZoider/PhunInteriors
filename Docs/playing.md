@@ -164,6 +164,12 @@ claim lets open the trunk can go in. That means the owner, their faction or
 safehouse if the server allows those, an admin, or everybody once the owner
 ticks "Allow opening trunk". Anybody already inside can always leave.
 
+[Minidoracat Vehicle Manager](https://steamcommunity.com/sharedfiles/filedetails/?id=3813972279)
+works the same way through its **Cargo** permission: the owner, anybody they
+share Cargo with (by name, faction or publicly), and an admin with override
+on. If it has locked the vehicle because a rented slot ended, the room is
+locked to the owner as well until the rental is renewed.
+
 If a vehicle is scrapped with a blowtorch, or removed by an admin, its room is
 freed for somebody else.
 

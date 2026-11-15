@@ -13,6 +13,7 @@ local Power = require "PhunInteriors/power"
 local AntiCheat = require "PhunInteriors/anticheat"
 local MapCheck = require "PhunInteriors/mapcheck"
 local Avcs = require "PhunInteriors/avcs"
+local Mvm = require "PhunInteriors/mvm"
 local ALife = require "PhunInteriors/compat_alife"
 local Transit = {}
 Core.modules.transit = Transit
@@ -426,6 +427,13 @@ function Transit.canEnter(player, vehicle)
     -- is the trunk permission, asked of AVCS when it is installed. See avcs.lua.
     if Avcs.refuses(player, vehicle) then
         return false, "IGUI_PhunInteriors_VehicleClaimed"
+    end
+
+    -- And of Minidoracat Vehicle Manager, which can answer with a reason of
+    -- its own, a lapsed rental for one. See mvm.lua.
+    local claimed, claimWhy = Mvm.refuses(player, vehicle)
+    if claimed then
+        return false, claimWhy
     end
 
     -- Stepping from a seat into the interior is fine at speed; catching a

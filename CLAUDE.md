@@ -277,7 +277,7 @@ Contents/mods/PhunInteriors/common/
                                     weight, power, harden, removal, admin,
                                     author, rainwater, loot, store, phunzones,
                                     anticheat, zones, mapcheck, bench, avcs,
-                                    doors, server_{commands,events}
+                                    mvm, doors, server_{commands,events}
   .../server/PhunInteriors/blueprints/  NOT SHIPPED, deleted before release.
                                     Nothing ships a blueprint any more, because
                                     capture is per slot and falls back to a
@@ -333,7 +333,7 @@ Tests/lua/*_spec.lua               registry placement/links, allocation order,
                                    the speed anti-cheat would punish,
                                    the zone self-heal, refusing slots the
                                    map has no room for, boarding points,
-                                   the lock check, closing doors, AVCS, and
+                                   the lock check, closing doors, AVCS and MVM,
                                    a safehouse respawn off the floor,
                                    two players on one client, and which
                                    copy of the map a world loaded
@@ -2417,6 +2417,24 @@ cells are actually towns.
   vanilla's queue drops, so the tenant lands beside the vehicle while the
   arrival report still says `seated`. Never run in game; `avcs_spec.lua`
   covers the decision.
+- **Minidoracat Vehicle Manager for B42 (3813972279,
+  `MinidoracatVehicleManagerFor42`) is a soft hook, the same shape.**
+  `server/PhunInteriors/mvm.lua` asks its published
+  `MinidoracatVehicleManagerAPI.canUse(player, vehicle, "CARGO", {mod =
+  "PhunInteriors"})`, called after the AVCS check in `Transit.canEnter`.
+  Server side only: its `OwnershipSystem.lua` swaps in the authoritative
+  version there, and the client copy reads a projection cache meant for
+  greying menus. `CARGO` is what it asks for a trunk and a rear door, and
+  `canUse` already answers owner, grants, faction, public, the rent lock
+  (which locks out the owner too) and admin override, which is off by default
+  even for an admin. `context.mod` is what names us in its `ADMIN_BYPASS`
+  audit line. A refusal for `RENT_LOCKED`, `FACTION_PAUSED`, `QUARANTINED`,
+  `NOT_READY` or `RECOVERY_REQUIRED` shows MVM's own `IGUI_MVM_Reason_*` text,
+  which ships in its languages and is on every client that has it; anything
+  else is our `VehicleClaimed`. `NOT_READY` refuses, as its own trunk does;
+  a thrown error fails open and logs. Leaving is never gated. Never run in
+  game; `mvm_spec.lua` covers the decision, and its action, message and
+  fail-open checks were confirmed to fail against broken copies.
 - **Project A-Life (`ProjectALifeNPCs`) is a soft hook.** Its NPCs are
   `IsoZombie` bodies, so `zombiesWithin` in `transit.lua` counted them: a
   friendly NPC refused entry as "zombies too close" (reported 2026-10-20) and

@@ -1,11 +1,9 @@
 version=1
 id=3812500419
 title=PhunInteriors: Interiors for RVs, Campers, Tents and more
-description=Step into the back of your van, RV, camper, box truck or tent and find a real furnished room inside. 94 themed interiors across 311 vehicles, for Build 42 single player, split screen and multiplayer.
+description=Step into the back of your van, RV, camper, box truck or tent and find a real furnished room inside. 94 themed interiors across 311 vehicles, for split screen, single player and multiplayer.
 description=
-description=A ground-up Build 42 RV interior mod: walk out the back to the tailgate, out the front into the driver's seat.
-description=
-description=[h2]The big four[/h2]
+description=[h2]What's different[/h2]
 description=[list]
 description=[*][b]Every vehicle gets a room that fits it.[/b] The mail van opens onto a post room, the ambulance onto a medical bay, the SWAT van onto an armory, the cattle trailer onto a barn. Furnished, with matching loot.
 description=[*][b]Walk in, walk out.[/b] Enter at the back of a van or the door of a caravan, and leave by walking out of the room. Out the back lands you at the tailgate, out the front in a free seat in the cab, even while the van is moving.
@@ -18,32 +16,32 @@ description=[list]
 description=[*][b]No cheesing.[/b] No climbing in with zombies close or from a moving vehicle, and zeds gather outside while you wait.
 description=[*][b]Coming out is survivable.[/b] The ground is cleared as you land. The crowd is not removed; you just get a moment to see it.
 description=[*][b]Contained, properly.[/b] The server keeps you in your room: no clipping, no roof walks, no wandering next door. Walls can be made unbreakable and fires inside are put out.
-description=[*][b]Rain water.[/b] Craft a Rain Reservoir Kit (Carpentry, needs Woodwork 5 and Mechanics 2, and may not show in the crafting window until you have both). Then carry it into your room, right click the floor and choose Install rain reservoir. Barrels go on the roof for a plumbed sink; many rooms already have them. See [url=https://github.com/PhunZoider/PhunInteriors/blob/main/Docs/rain-water.md]rain water in your room[/url].
+description=[*][b]Rain water.[/b] Craft a Rain Reservoir Kit (Woodwork 5, Mechanics 2) and install it from inside your room: barrels on the roof feed a plumbed sink. [url=https://github.com/PhunZoider/PhunInteriors/blob/main/Docs/rain-water.md]Rain water in your room[/url]
 description=[*][b]Put a room behind anything.[/b] Admins can map any vehicle or placed object to any room in game, no restart. A toilet that is secretly a portkey to a workshop? Easy! See [url=https://github.com/PhunZoider/PhunInteriors/blob/main/Docs/remapping.md]mapping a vehicle or object to a room[/url].
 description=[/list]
 description=
 description=[h2]Vehicle mods supported out of the box[/h2]
 description=None are required. Install any and their vehicles get rooms.
 description=[list]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3217685049]PZK Car Pack[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3543325992]PZK Community Expansion[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3683878228]Filibuster's Used Cars[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2952802178]'90 Ford F350 Ambulance[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3652371248]Lock-Mart M577[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3428008364]'86 Chevrolet CUCVs[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3041122351]'63 Volkswagen Van[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2625625421]Containers[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3670064951]Campers[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3110911330]'87 Ford B700/F700[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=2618213077]'82 Oshkosh[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3171184800]'84 Gage LAV-300[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3799732653]'83 GMC G-Series Vans[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3409472393]W900 Semi-Truck[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3788543896]Rolling Refuge[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3790153201]Whennyago[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3817986321]1986 Fleetwood Bounder[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3813791850]BoatCore SP Gold[/url]
-description=[*][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3825887223]Nomad Armored RV[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3217685049]PZK Car Pack[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3543325992]PZK Community Expansion[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3683878228]Filibuster's Used Cars[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=2952802178]'90 Ford F350 Ambulance[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3652371248]Lock-Mart M577[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3428008364]'86 Chevrolet CUCVs[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3041122351]'63 Volkswagen Van[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=2625625421]Containers[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3670064951]Campers[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3110911330]'87 Ford B700/F700[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=2618213077]'82 Oshkosh[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3171184800]'84 Gage LAV-300[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3799732653]'83 GMC G-Series Vans[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3409472393]W900 Semi-Truck[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3788543896]Rolling Refuge[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3790153201]Whennyago[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3817986321]1986 Fleetwood Bounder[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3813791850]BoatCore SP Gold[/url]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3825887223]Nomad Armored RV[/url]
 description=[/list]
 description=Missing one? An admin can give it a room in game. [url=https://github.com/PhunZoider/PhunInteriors/blob/main/Docs/vehicles.md]Which vehicle gets which room[/url]
 description=
@@ -51,15 +49,20 @@ description=[h2]For server owners[/h2]
 description=[list]
 description=[*][b]Set AntiCheatSpeed=4 in your server .ini[/b] or the game kicks players for every trip in or out.
 description=[*]Add phuninteriors to the Map setting, before Muldraugh: [b]Map=phuninteriors;Muldraugh, KY[/b]
-description=[*][b]Playing Real USA?[/b] Also subscribe to [b]PhunInteriors: Real USA[/b], enable [b]PhunInteriors - Real USA[/b] and use [b]phuninteriors_rusa[/b] in Map= instead of phuninteriors. Never both. [url=https://github.com/PhunZoider/PhunInteriors/blob/main/Docs/admin.md#real-usa]Details[/url]
+description=[*][b]Playing Real USA?[/b] Subscribe to [b]PhunInteriors: Real USA[/b], enable it and put [b]phuninteriors_rusa[/b] in Map= instead of phuninteriors, never both. [url=https://github.com/PhunZoider/PhunInteriors/blob/main/Docs/admin.md#real-usa]Details[/url]
 description=[*]Every constraint is a sandbox option: entry time, zombie gathering, weight, battery drain, how long a room is protected, unbreakable walls.
-description=[*]An in-game room window for admins: port into any room, reset, scrub or reassign it, open or close it, and remap vehicles and edit rooms live. Edits save to PhunInteriors.json as a patch, so mod updates still reach the rest.
-description=[*]No required mods. PhunServer2 adds an /interiors chat command, and [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2957935793]Another Vehicle Claim System[/url] claims are respected.
-description=[*]Project A-Life NPCs count as people, not zombies: one standing beside you never stops you going in, and none is shoved aside when you come out.
+description=[*]An in-game room window for admins: port into any room, reset, scrub or reassign it, open or close it, and remap vehicles and edit rooms live. Edits survive mod updates.
+description=[*]No required mods. PhunServer2 adds an /interiors chat command.
 description=[/list]
 description=
-description=[h2]Project Viewpoint[/h2]
-description=Works in first person with [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3809306528]Project Viewpoint[/url]: going in and out from its [F] menu, and our rooms drawn in 3D.
+description=[h2]Compatible with[/h2]
+description=[list]
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3809306528]Project Viewpoint[/url]: its [F] menu, rooms in 3D
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=2957935793]Another Vehicle Claim System[/url]: claims respected
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3813972279]Minidoracat Vehicle Manager[/url]: claims respected
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3829712469]Real USA[/url], with [url=https://steamcommunity.com/workshop/filedetails/?id=3839413176]PhunInteriors: Real USA[/url]
+description=[*]Project A-Life: its NPCs count as people, not zombies
+description=[/list]
 description=
 description=[h2]For mod authors[/h2]
 description=Rooms and bindings are registered, not hard coded, and name ordinary game scripts, so no mod depends on another.
@@ -71,8 +74,8 @@ description=[/list]
 description=
 description=[b][url=https://github.com/PhunZoider/PhunInteriors#readme]Full documentation on GitHub[/url][/b]
 description=
-description=[h2]More Phun Mods[/h2]
-description=[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3812506730][img]https://i.ibb.co/QvxxrqJD/preview.png[/img][/url] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3689006725][img]https://i.ibb.co/4ZLgMZ4m/preview.png[/img][/url] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3793624522][img]https://i.ibb.co/k2k39f8w/preview.png[/img][/url] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3816322755][img]https://i.ibb.co/GfPVgK6f/preview.png[/img][/url] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3676252660][img]https://i.ibb.co/3mQpB8ST/preview.png[/img][/url] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3676252110][img]https://i.ibb.co/4rxBnRX/preview.png[/img][/url] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3676251425][img]https://i.ibb.co/fYNn5BLC/preview.png[/img][/url] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3676250472][img]https://i.ibb.co/svW9sVvK/preview.png[/img][/url] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3792193021][img]https://i.ibb.co/vCBcKtp8/preview.png[/img][/url]
+description=[h2]More Phun Stuff[/h2]
+description=[url=https://steamcommunity.com/sharedfiles/filedetails/?id=3839413176][img]https://i.ibb.co/0VZYMnMX/preview.png[/img][/url][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3812506730][img]https://i.ibb.co/QvxxrqJD/preview.png[/img][/url][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3689006725][img]https://i.ibb.co/4ZLgMZ4m/preview.png[/img][/url][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3676252660][img]https://i.ibb.co/3mQpB8ST/preview.png[/img][/url][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3676252110][img]https://i.ibb.co/4rxBnRX/preview.png[/img][/url][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3676250472][img]https://i.ibb.co/svW9sVvK/preview.png[/img][/url][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3792193021][img]https://i.ibb.co/vCBcKtp8/preview.png[/img][/url][url=https://steamcommunity.com/sharedfiles/filedetails/?id=3676251425][img]https://i.ibb.co/fYNn5BLC/preview.png[/img][/url]
 description=
 description=Coded with love for our awesome [url=https://discord.gg/v2USyAtP6q]PhunZoid[/url] community.
 tags=Build 42;Vehicles;Multiplayer;Map;Framework
