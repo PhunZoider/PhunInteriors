@@ -73,6 +73,11 @@ if phunZonesActive() then
             zeds = "remove",
             -- Shown as the zone the holder is in. See the header.
             isVoid = true
+            -- Deliberately no `world`. PhunZones drops every zone it ships
+            -- for Kentucky in a Real USA world and keeps an untagged one in
+            -- both, and placeZone already puts this one on whichever copy of
+            -- the map is loaded. Tagging it "kentucky" would lose the void in
+            -- every Real USA world.
         }
         local zone = zones[ZONE_KEY]
         placeZone(zone)

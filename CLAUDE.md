@@ -2599,6 +2599,10 @@ cells are actually towns.
   object, and the player's entrance for an admin port or holderless room.
   A position inside our own zone is never pushed, or the void would name
   itself. None of it has run in game.
+  In a Real USA world PhunZones replaces its Kentucky zones with a set
+  generated from Real USA's own data (`world = "kentucky"` against
+  `"realusa"`, its `scripts/realusa.pl`). Our zone stays in both because it
+  carries no `world`, which is why it must not be given one.
   Whennyago's own client code iterates that Set. That once contradicted the
   `getCell():getVehicles()` row in the API table above; the row has been
   corrected, since `iterator()` is confirmed working on a dedicated server.
