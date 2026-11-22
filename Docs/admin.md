@@ -310,6 +310,8 @@ they need moving by hand. The log says when that happens.
   left out of the zombie checks. They are zombie bodies underneath, so without
   this a friendly NPC refused entry as "zombies too close" and the exit shove
   pushed it about.
+- **Stay With Me** (mod id `Bridge`), if installed, has its companion left
+  out of the same checks, for the same reason: it is a zombie body too.
 - **W900 Semi-Truck**, if installed, gets the room's weight as cargo on its
   box trucks and trailers, so its own load damping applies.
 - **PhunTaxi** and **PhunRooms** register rooms of their own through this mod

@@ -15,6 +15,7 @@ local MapCheck = require "PhunInteriors/mapcheck"
 local Avcs = require "PhunInteriors/avcs"
 local Mvm = require "PhunInteriors/mvm"
 local ALife = require "PhunInteriors/compat_alife"
+local StayWithMe = require "PhunInteriors/compat_staywithme"
 local Transit = {}
 Core.modules.transit = Transit
 
@@ -72,8 +73,9 @@ end
 
 --- Every live zombie within `radius` of a point.
 --
--- An A-Life NPC is a zombie body and is not counted: it is a person to the
--- player, so it neither blocks entry nor gets shoved. See compat_alife.lua.
+-- An A-Life NPC or a Stay With Me companion is a zombie body and is not
+-- counted: it is a person to the player, so it neither blocks entry nor gets
+-- shoved. See compat_alife.lua and compat_staywithme.lua.
 --
 -- Collected into a table rather than visited in place, because the caller that
 -- acts on the answer MOVES them, and a zombie leaving a square rearranges the
@@ -93,7 +95,7 @@ local function zombiesWithin(x, y, z, radius)
                     for i = 0, moving:size() - 1 do
                         local object = moving:get(i)
                         if object and instanceof(object, "IsoZombie") and not object:isDead() and
-                            not ALife.isNpc(object) then
+                            not ALife.isNpc(object) and not StayWithMe.isNpc(object) then
                             found[#found + 1] = object
                         end
                     end

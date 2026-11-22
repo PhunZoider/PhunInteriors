@@ -1016,6 +1016,36 @@ this client`, which means a command was addressed to neither player and dropped.
 **Pass:** the log has a `playerSetup` outcome for P2, and neither death nor join
 moves P1.
 
+---
+
+## Phase J8: Stay With Me
+
+`compat_staywithme.lua` is new. Needs Stay With Me (workshop 3800989007, mod
+id `Bridge`) and a companion following you. Run it in single player and on a
+dedicated server: the check is server side, and it asks the mod's own
+`BridgeCompat.isOurBody` before falling back to the `notAloneBody` marker.
+
+### JS-W1. Entry beside the companion
+
+1. With the companion within 10 squares and no zombies, enter the vehicle.
+
+**Pass:** you go inside. **Fails as:** "zombies too close" with nobody but the
+companion nearby.
+
+### JS-W2. A zombie still counts
+
+1. Repeat JS-W1 with a real zombie inside the radius as well.
+
+**Pass:** refused, as without the mod.
+
+### JS-W3. The exit shove
+
+1. `PhunInteriors.admin("shove")` with the companion and a zombie beside you.
+
+**Pass:** the companion stays where it was; the zombie is pushed to the ring.
+
+---
+
 ## Phase K: multiplayer
 
 Everything above is single player unless noted. **Re-run on a real dedicated

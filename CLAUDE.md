@@ -272,7 +272,8 @@ Contents/mods/PhunInteriors/common/
   media/lua/shared/PhunInteriors/    core, tools, registry, bounds, defaults,
                                     reservoir, holders, overrides, json, boarding,
                                     compat_whennyago, compat_phunzones,
-                                    compat_rsemitruck, compat_alife, site
+                                    compat_rsemitruck, compat_alife,
+                                    compat_staywithme, site
   media/lua/server/PhunInteriors/    slots, transit, leash, manifest, scrub,
                                     weight, power, harden, removal, admin,
                                     author, rainwater, loot, store, phunzones,
@@ -328,8 +329,9 @@ Tests/lua/*_spec.lua               registry placement/links, allocation order,
                                    holderless entry (enterRoom) and the
                                    exit tax count and its cap, the
                                    Whennyago Initiative patch, the W900
-                                   payload hand-off, A-Life NPCs left out
-                                   of the zombie sweep, who
+                                   payload hand-off, A-Life NPCs and Stay
+                                   With Me companions left out of the
+                                   zombie sweep, who
                                    the speed anti-cheat would punish,
                                    the zone self-heal, refusing slots the
                                    map has no room for, boarding points,
@@ -2445,6 +2447,17 @@ cells are actually towns.
   PhunZones, not from A-Life itself, which the author does not have. Never run
   in game; `alife_spec.lua` covers the test, Phase J4 of `Docs/testplan.md` is
   the in-game check.
+- **Stay With Me (3800989007, mod id `Bridge`) is the same soft hook.** Its
+  companion is an `IsoZombie` body too, and `compat_staywithme.lua` is checked
+  beside `compat_alife.lua` in `zombiesWithin`. Unlike A-Life, this one was
+  read out of the mod itself: its server's `markHuman` (`BridgeServer.lua`)
+  writes modData `notAloneBody = true` and the `NotAloneBody` animation
+  variable, and its global `BridgeCompat.isOurBody(z)` adds its own server
+  records, so that is asked first (pcall'd) and the two markers are the
+  fallback. Gated on the mod being enabled, since `Bridge` is a generic id.
+  Never run in game; `staywithme_spec.lua` covers the test, and the marker
+  check was confirmed to fail against a broken copy. Phase J8 of
+  `Docs/testplan.md` is the in-game check.
 - **BoatCore SP Gold (3813791850) needs bindings, one exception in the seat
   test, and one menu hook.** It replaces `ISVehicleMenu.showRadialMenu` at
   file load, and for a player seated in a boat it clears the menu and builds

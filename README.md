@@ -95,7 +95,9 @@ lets into the trunk, and so are
 [Minidoracat Vehicle Manager](https://steamcommunity.com/sharedfiles/filedetails/?id=3813972279)
 claims, by its cargo permission. Project A-Life NPCs (mod id `ProjectALifeNPCs`) count as
 people rather than zombies: one standing beside you does not stop you going
-in, and one at your landing spot is not pushed aside.
+in, and one at your landing spot is not pushed aside. So is a
+[Stay With Me](https://steamcommunity.com/sharedfiles/filedetails/?id=3800989007)
+companion.
 
 ## Requirements
 

@@ -62,6 +62,7 @@ description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=29579357
 description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3813972279]Minidoracat Vehicle Manager[/url]: claims respected
 description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3829712469]Real USA[/url], with [url=https://steamcommunity.com/workshop/filedetails/?id=3839413176]PhunInteriors: Real USA[/url]
 description=[*]Project A-Life: its NPCs count as people, not zombies
+description=[*][url=https://steamcommunity.com/workshop/filedetails/?id=3800989007]Stay With Me[/url]: its companion counts as a person, not a zombie
 description=[/list]
 description=
 description=[h2]For mod authors[/h2]
