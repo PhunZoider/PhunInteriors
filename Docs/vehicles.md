@@ -40,6 +40,7 @@ room editor ([remapping.md](remapping.md)), and a vehicle mod can bind its own
 | GAGE KI5 | 4x5 | `84gageV300apc`, `84gageV300fsv`, `lockMartM577`, `pzkCadillacGageRangerArmy`, `pzkLAV300`, `pzkM706` |  |
 | Military Box | 4x4 | `86chevyM1010`, `86chevyM1031` |  |
 | RV - Class A | 3x9 | `FleetwoodBounder86`, `pzkBounder86` |  |
+| RV - Constelar | 4x12 | `ConstelarMotorhome` |  |
 | RV - Large | 3x9 | `fr_fl_bounder_86`, `pzkChieftain73`, `RollingRefuge` |  |
 | RV - Nomad | 4x5 | `NomadRV` |  |
 | RV - Small | 3x5 | `fr_fo_econoline_rv_86`, `pzkFranklinTruckRV`, `WhennyagoInitiative` |  |

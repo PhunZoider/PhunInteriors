@@ -2808,8 +2808,22 @@ cells are actually towns.
    does not ship. The PhunZones void (`compat_phunzones.lua`) already
    includes it.
 
-   **92,47 was added on 2026-11-01**, and exported the same day. Row 1 is
-   bare; row 2 is `RV_4x5`, registered as RV_Nomad for the Nomad Armored RV
+   **92,47 row 1 is `RV_Constelar_4x12`, added 2026-11-22 and NOT yet
+   exported**: until Generate Lots runs, `roomcheck.pl` fails on its 480
+   floor squares and the map check refuses its slots. Registered as
+   RV_Constelar for the Constelar Motorhome (3839864949), whose own interior
+   is RV Interior's `4x12colossal`. Generated from `RV_4x5.tbx` by stretching
+   the floor to 4x12, so it keeps that room's contract: rear double door
+   north at 1,0 and 2,0 (`TruckBed`), doorless cab opening south at 1,12 and
+   2,12. It adds a house door in the west wall at 0,5, which is the vehicle's
+   right with the nose south, where all six of its house seats put their
+   outside position (`SeatRearRight`, hence the boarding point). Constelar's
+   own Lua works on coordinates that overlap this block (`x > 22500 and y >
+   12000`), but every part of it returns unless RV Interior's `RVHooks`
+   exists, so it does nothing to our rooms.
+
+   **92,47 was added on 2026-11-01**, and exported the same day. Row 1 was
+   bare then; row 2 is `RV_4x5`, registered as RV_Nomad for the Nomad Armored RV
    (3825887223): a north double door at 1,0 and 2,0, which is the rear and
    lands at the `TruckBed` its `DoorRear` sits in, and a doorless south
    opening at 1,5 and 2,5, which is the cab. It has the same contract as

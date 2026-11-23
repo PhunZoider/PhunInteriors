@@ -8,7 +8,7 @@ local Core = PhunInteriors
 -- Docs/pi-mappings.csv and Docs/pi-vehicles.csv. Edit those and regenerate;
 -- an edit made here is lost on the next run.
 --
--- 94 rooms, 119 rows of ten stamps, 1190 slots.
+-- 95 rooms, 120 rows of ten stamps, 1200 slots.
 --
 -- A ROOM is a contract: one shape, and every place on the map it is stamped.
 -- Two rooms whose CONTRACT differs are two registrations. What is on the
@@ -623,6 +623,30 @@ local function registerRooms()
             [7] = {23486, 12079, 0},
             [8] = {23511, 12079, 0},
             [9] = {23536, 12079, 0}
+        }
+    })
+
+    -- RV - Constelar -- floor 4x12, 10 slots, room def 'camping'.
+    -- Stamped at 92,47 row 1.
+    Core.registerRoom("phun.room.RV_Constelar", {
+        label = "RV - Constelar",
+        source = SOURCE,
+        size = {w = 5, h = 13},
+        spawn = {x = 1, y = 6},
+        front = "south",
+        cab = true,
+        generator = {x = 1, y = 17, z = 0},
+        locations = {
+            [0] = {23567, 12037, 0},
+            [1] = {23592, 12037, 0},
+            [2] = {23617, 12037, 0},
+            [3] = {23642, 12037, 0},
+            [4] = {23667, 12037, 0},
+            [5] = {23692, 12037, 0},
+            [6] = {23717, 12037, 0},
+            [7] = {23742, 12037, 0},
+            [8] = {23767, 12037, 0},
+            [9] = {23792, 12037, 0}
         }
     })
 
@@ -2519,6 +2543,7 @@ local function registerVehicles()
         ["Base.BoatRozalindHouseboat"] = "door",
         ["Base.BoatShantyHouseboat"] = "door",
         ["Base.BoatSunseekerYacht"] = "door",
+        ["Base.ConstelarMotorhome"] = "SeatRearRight",
         ["Base.FleetwoodBounder86"] = "door",
         ["Base.RollingRefuge"] = "door",
         ["Base.SemiTruck"] = "door",
@@ -2710,6 +2735,14 @@ local function registerVehicles()
         source = SOURCE,
         rooms = {"phun.room.RV_Class_A"},
         scripts = {"Base.FleetwoodBounder86", "Base.pzkBounder86"}
+    })
+
+    -- RV - Constelar: 1 bound directly.
+    Core.registerVehicles({
+        id = "phun.vehicles.RV_Constelar",
+        source = SOURCE,
+        rooms = {"phun.room.RV_Constelar"},
+        scripts = {"Base.ConstelarMotorhome"}
     })
 
     -- RV - Large: 3 bound directly.
