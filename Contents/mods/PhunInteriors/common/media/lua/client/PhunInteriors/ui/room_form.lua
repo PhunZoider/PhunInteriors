@@ -224,6 +224,12 @@ function RoomForm.open(player, roomId)
         hint = getText("IGUI_PhunInteriors_Hint_Cab"),
         section = "exit"
     })
+    -- On by default, so a new room starts ticked.
+    form:addCheckField("rear", label(room, "rear", getText("IGUI_PhunInteriors_Fld_Rear")), {
+        checked = room == nil or room.rear ~= false,
+        hint = getText("IGUI_PhunInteriors_Hint_Rear"),
+        section = "exit"
+    })
 
     ---------------------------------------------------------------------
     -- Power
@@ -366,6 +372,7 @@ function RoomForm.apply(roomId, creating, form)
         size = {w = num(form, "sizeW"), h = num(form, "sizeH")},
         spawn = {x = num(form, "spawnX") or 0, y = num(form, "spawnY") or 0},
         cab = form:getFieldValue("cab") and true or false,
+        rear = form:getFieldValue("rear") and true or false,
         selfPowered = form:getFieldValue("selfPowered") and true or false,
         singleUse = form:getFieldValue("singleUse") and true or false,
         shared = form:getFieldValue("shared") and true or false,

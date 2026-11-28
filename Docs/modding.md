@@ -72,7 +72,8 @@ not part of the contract; it is captured per stamp in game.
 | `locations` | yes | Every stamp, keyed by index, as `{x, y, z}` or `{x = , y = , z = }` world coordinates of the footprint's north-west corner. |
 | `label` | no | Shown in the admin window. Editable later; the id is not. |
 | `front` | no | `"north"`, `"south"`, `"east"` or `"west"`: the edge facing the front of the vehicle. Leaving by any edge then lands the tenant on the matching side of the vehicle. Without it they land beside the vehicle. |
-| `cab` | no | `true` makes the front edge put the tenant in a free seat instead of on the ground. |
+| `cab` | no | `true` makes the front edge put the tenant in a free seat instead of on the ground. It is also what lets somebody in through the cab, from a front door or a seat; a room without it is only entered at the back or a side door. |
+| `rear` | no | `false` means nobody may come in from the back (the trunk). On by default; turn it off for a room whose only door is its cab, as the boat rooms do. |
 | `generator` | no | `{x, y, z}` offset of the room's generator. Omit it and the room has no power. There is deliberately no default. |
 | `selfPowered` | no | `true` means the generator costs the vehicle nothing. It still needs a `generator`. |
 | `reservoir` | no | `false` refuses the rain reservoir kit. On by default. |

@@ -445,19 +445,25 @@ function Transit.canEnter(player, vehicle)
         return false, why
     end
 
-    -- Locked against this player: no key and no other way into the cab. The
-    -- client asks the same thing first so the refusal is instant.
-    local unlocked, lockedWhy = Core.vehicleLockAllows(vehicle, player)
-    if not unlocked then
-        return false, lockedWhy
-    end
-
-    -- Standing at the door, not merely somewhere near the vehicle. The client
-    -- walks there first; this is what refuses a client that did not. The
-    -- vehicle is loaded, because the player is standing beside it.
-    local atDoor, point = Core.atBoardingPoint(vehicle, player)
-    if not atDoor then
+    -- Which way in they are at -- the back, a side door, a cab door, or a
+    -- seat -- and whether that way is open to them and leads to this room.
+    -- See "Which way in" in boarding.lua. The client walks them to a route
+    -- first; this is what refuses a client that did not, read off the
+    -- server's own copy of where they stand. The vehicle is loaded, because
+    -- the player is standing beside it.
+    --
+    -- The server knows the lease, so "does the room have a cab (or rear)
+    -- exit" is asked of the room this vehicle actually holds; with no lease
+    -- yet it is any room the vehicle could be given, which is all the client
+    -- can ask.
+    local route, point = Core.entryRoute(vehicle, player)
+    if not route then
         return false, Core.boardingRefusal(point)
+    end
+    local lease = Slots.find(Core.vehicleId(vehicle))
+    local allowed, refusal = Core.routeAllows(vehicle, player, route, lease and {lease.room} or nil)
+    if not allowed then
+        return false, refusal
     end
 
     if Core.settings.EntryBlockedByZombies then

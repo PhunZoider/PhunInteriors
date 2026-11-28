@@ -315,6 +315,17 @@ function Core.registerRoom(id, def)
         -- client reports `seated` back on the arrival handshake and
         -- Transit.arrived puts them back in the room when it is false.
         cab = def.cab == true,
+        -- Whether there is a way in and out at the BACK: the rear of the
+        -- holder, which is the edge opposite `front`. On unless a room says
+        -- `rear = false`, because nearly every room has a back door and only
+        -- a room whose one door is its cab -- a boat -- has none.
+        --
+        -- It is an entry rule, not an exit one: somebody standing at the
+        -- trunk is only let in when the room has a back to come in by, as
+        -- somebody at a cab door or in a seat is only let in when it has
+        -- `cab`. See "Which way in" in boarding.lua. Exits are still the
+        -- leash, which needs no permission to cross an edge.
+        rear = def.rear ~= false,
         -- Where the generator lives, as an offset from the slot origin, and
         -- deliberately outside the leash so it is reached through a panel and
         -- never on foot. Being outside the room is also why it makes no fumes:

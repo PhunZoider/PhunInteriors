@@ -204,7 +204,7 @@ local function onFillWorldObjectContextMenu(playerNum, context, worldObjects, te
         local square = object and object:getSquare()
         if square then
             context:addOptionOnTop(getText("ContextMenu_PhunInteriors_EnterObject"), player, function()
-                Client.requestEnterObject(square, player)
+                Client.beginEnterObject(square, player)
             end, object)
         end
         return

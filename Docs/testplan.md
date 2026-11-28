@@ -211,14 +211,45 @@ does the entry action start. Also:
 - A modded vehicle nobody listed: the rear if it declares one, else its nearest
   door.
 
-### A11. Locked vehicles
+### A11. Which way in, and locks
 
-Lock every door of a van, drop its key, and try to enter. **Pass:** "It is
-locked, and you do not have the key", refused at once, with no walk. Also:
-- Pick the key back up: you get in.
-- Smash one window, or unlock any one door: you get in without the key.
+You walk to the nearest way in the room has, and its lock is tried when you
+get there, as vanilla tries a seat's door. Each way in asks only its own lock,
+and the room must lead that way. Use a plain van (room with no cab exit) and a
+step van (room with one).
+- Van, trunk locked (dashboard icon), key dropped, at the back: "The back is
+  locked, and you do not have the key" with the locked sound. Pick the key
+  back up: you get in.
+- Van, trunk unlocked, doors locked ("Lock Doors" alone): you get in at the
+  back.
+- Van, sitting in the driver's seat, Go inside: "This room has no way
+  through from the cab". Step van, same: you go straight in.
+- Step van, standing at the back doors, trunk unlocked: you go in at the
+  back, even with a front door open. Trunk locked: "The back is locked", and
+  you are NOT walked round to the cab.
+- Step van, standing at a locked front door with the other one unlocked:
+  "It is locked", refused at that door. Walk to the unlocked one and Go
+  inside: you go in there.
+- Step van, standing well clear beside a LOCKED front door, the other one
+  open: your character walks to the near door, the nearest way in, and is
+  refused there with the locked sound. Plain van, same spot: walked to the
+  back, since its front doors are no way in.
+- Step van, well clear behind it, trunk locked: walked to the back and
+  refused there.
+- Step van, beside the back half of its side: walked to the back, not the
+  cab door. Beside the front half: walked to the cab door.
+- Step van at the bonnet, driver's door unlocked, passenger's locked: walked
+  to the driver's door every time, and in.
+- Step van, near door locked with its window smashed: you reach through and
+  get in. Smash the windshield instead: still refused.
+- A caravan or VW bus, side door locked: "It is locked". Unlock that door:
+  you get in. Unlocking only the trunk does not.
+- A boat room from the back (`EntryAtBoardingPoint` off): "This room has no
+  way in from the back".
 - A doorless trailer: you get in.
-- `EntryNeedsUnlocked` off, or the server's `VehicleEasyUse` on: you get in.
+- `EntryNeedsUnlocked` off: no lock is asked, but a plain van is still not
+  entered from its seat. `VehicleEasyUse` on, with the trunk locked by hand:
+  still refused (every debug scenario turns it on).
 - As a non-admin on a dedicated server, so the server's own copy of the lock
   state is what refuses.
 

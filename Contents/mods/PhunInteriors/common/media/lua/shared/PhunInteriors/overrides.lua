@@ -58,6 +58,7 @@ Core.roomPatchFields = {
     spawn = {kind = "spawn"},
     front = {kind = "edge"},
     cab = {kind = "boolean"},
+    rear = {kind = "boolean"},
     generator = {kind = "offset"},
     selfPowered = {kind = "boolean"},
     singleUse = {kind = "boolean"},

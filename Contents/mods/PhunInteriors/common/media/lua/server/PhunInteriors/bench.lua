@@ -20,7 +20,7 @@ local Transit = require "PhunInteriors/transit"
 -- The spawn is addVehicleDebug plus what AddVehicleCommand does after it, read
 -- out of the bytecode: repair(), and the driver's door unlocked. The key is
 -- different on purpose. The command puts it in the ignition, and the lock check
--- (Core.vehicleLockAllows) asks whether the player CARRIES it, so it goes in
+-- (Core.routeAllows) asks whether the player CARRIES it, so it goes in
 -- the admin's inventory the way vanilla's getKey command does it.
 -- ---------------------------------------------------------------------------
 

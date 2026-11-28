@@ -14,7 +14,7 @@ server, turn it off.
 |---|---|---|---|
 | Entry Time | 1 | 0 to 120 | Seconds it takes to get inside. Walking, running or aiming cancels it. 0 is instant. |
 | Enter At The Door | on | | You walk to the back of a van or the door of a caravan to get in, rather than going in from anywhere beside it. |
-| Locked Vehicles Keep You Out | on | | You cannot get in to a locked vehicle without its key. As with the cab, an unlocked, open or missing door, or an open or smashed window, still lets you in. A vehicle with no lockable doors, like most trailers, is never locked. Ignored when the server's Vehicle Easy Use is on. |
+| Locked Vehicles Keep You Out | on | | The way you go in has to be open to you. At the back, the trunk, which "Lock Doors" does not lock. At a door, that door: unlocked, open or missing, or with a missing, open or smashed window you can reach through. Another door being unlocked does not count, nor does a broken windshield. The key always works, and a vehicle with no lockable door, like most trailers, is never locked. The server's Vehicle Easy Use only makes doors spawn unlocked; a door somebody locks still keeps you out. Off, no lock is asked, but a room is still only entered a way it has: a plain van's room, which has no cab way, is never entered from a seat. |
 | Block Entry When Chased | on | | You cannot get in while a zombie is close, so the interior is not an escape hatch mid chase. Checked when the action finishes, not when it starts. |
 | Entry Block Radius | 10 | 1 to 30 | How close, in squares, a zombie has to be to stop you. |
 

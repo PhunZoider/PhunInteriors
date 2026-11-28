@@ -12,8 +12,12 @@ is a different option and always puts you in a seat. No **Go inside** on a
 vehicle means it has no room; [vehicles.md](vehicles.md) lists the ones that
 do.
 
-- **You get in at the door.** On a van that is the back, on a caravan or RV it
-  is the side door. Your character walks there first. If they cannot reach it,
+- **You get in by a way the room has.** At the back of a van or truck, if the
+  room has a back door, which nearly every one does. Through the cab, from a
+  front door or from a seat, only if the room has a way out into the cab (the
+  step vans, the ambulances, the RVs): a plain van's room has none, so you go
+  round the back. A caravan, camper or RV with a side door is entered by that
+  door. Your character walks to the way in first. If they cannot reach it,
   you are told so.
 - **It takes a moment**, and walking, running or aiming cancels it.
 - **Not with zombies close.** If one is within 10 squares when the action
@@ -21,12 +25,21 @@ do.
   count as clear. With Project A-Life or Stay With Me installed, their NPCs are
   people, not zombies, and never count.
 - **Not while it is moving**, unless you are already aboard. A passenger can
-  climb into the back of a moving van. Nobody boards one from the road.
+  go through into the back of a moving vehicle whose room has a cab way. Nobody
+  boards one from the road.
 - **Not from the driver's seat of a moving vehicle.** Somebody has to drive.
-- **Not into a locked vehicle** without its key. The same things that let you
-  into the cab let you in here: the key, an unlocked, open or missing door, or
-  an open or smashed window. Most trailers have no lockable doors and are never
-  locked.
+- **Not through a locked way in** without its key. Only the lock in front of
+  you counts. At the back it is the trunk, which you lock from the dashboard:
+  "Lock Doors" does not lock it. At a door it is that door: unlocked, open or
+  missing lets you in, and so does a missing, open or smashed window in that
+  door, since you can reach through. Another door being unlocked does not,
+  and nor does a broken windshield. As in the game itself, your character walks
+  to the way in the room has on your end of the vehicle (the back half is
+  the trunk, the front half a cab door) and tries it there: locked back doors
+  get "The back is locked" and the locked sound, and you are not walked round
+  to the cab. Standing at the bonnet, an unlocked front door is picked over a
+  locked one.
+  The key always works. A trailer with no lockable door is never locked.
 
 **The map has to be enabled before anybody goes inside.** The save's map list
 needs `phuninteriors;Muldraugh, KY`. Without it the mod says so when you log
@@ -130,7 +143,8 @@ refuses the kit. Step by step: [Rain water in your room](rain-water.md).
 
 The four coloured tents (blue, brown, green and yellow) and the improvised
 tent open onto a small room of their own, and all five share the same kind of
-room. Pitch one, right click it and **Go inside**.
+room. Pitch one, right click it and **Go inside**. Your character walks to
+the tent first and takes the same moment to get in as with a vehicle.
 
 You cannot pack a tent away while anybody is inside, or while anything is left
 in its room, including items dropped on the floor. Empty the room first. This

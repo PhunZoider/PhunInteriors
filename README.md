@@ -32,7 +32,7 @@ parked.
   See [Rain water in your room](Docs/rain-water.md).
 - **Tents** open onto rooms too, powered by a generator you park beside them.
 - **Multiplayer first.** Tested on a real dedicated server, including towing
-  and passengers going into the back of a moving van.
+  and passengers going through the cab into the back of a moving vehicle.
 - **Every constraint is a sandbox option.** See
   [sandbox options](Docs/sandbox-options.md).
 - **An in-game room editor** for admins, with changes saved to a file.

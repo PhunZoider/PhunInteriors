@@ -858,6 +858,14 @@ vehicle and the *ground* is gated on motion. So a passenger can step into the
 back of a van doing forty, and step back out into a free seat, but nobody
 boards or leaves a moving vehicle from outside it.
 
+**But only through a room that leads to the cab.** Going from a seat into the
+interior needs `cab` on the room, as entering at a cab door does: a plain
+van's room has no way through, so its driver goes round the back like
+anybody else. That is an entry rule (`Core.routeAllows`, kind `"seat"`) and
+deliberately not an exit one: leaving a non-cab room while under way still
+takes a free seat rather than the road, so the two directions are not
+symmetrical. See "Which way in" in `boarding.lua`.
+
 `Core.vehicleMotionAllows` is the one implementation, shared, called by
 `Transit.canEnter` for authority and by `Client.beginEnter` so a refusal is
 instant rather than arriving after a fifteen second action. Two things it
@@ -886,6 +894,20 @@ uses), then any door, then anywhere, as before. The client walks there with
 vanilla's own `pathToVehicleArea` / `pathToVehicleSeat`; `Transit.canEnter`
 refuses anybody who is not there. Aboard already means there, because a seat
 and the interior are the same vehicle. `EntryAtBoardingPoint` turns it off.
+
+**The boarding point is the main way in, not the only one.** A vehicle boarded
+at the rear can also be entered at any seat's door when the room has `cab`,
+and a boarding point that is not the rear is a side door, which needs no exit
+of the room. Each way in asks only its own lock; see Known gaps #20.
+
+**Where you stand decides, and a lock never changes the choice.**
+`Core.planEntry` picks the way in the player is at, else the nearest way the
+room has, and never looks at a lock; the entry action tries the lock on
+arrival (`PhunInteriorsEnterAction:start`, with the part's `IsLocked` sound),
+which is vanilla's order for a seat: walk, then `ISUnlockVehicleDoor` fails
+at the door. It used to fall back to any open cab door when the trunk was locked, and
+that read as the game ignoring the player: standing at a step van's back doors
+and being marched to its cab (reported 2026-11-28).
 
 **Per script, not per binding**, and that is what the earlier sketch got
 wrong. Where the door is is a fact about the vehicle alone, and a binding is
@@ -926,7 +948,7 @@ rejoin phase sweeps squares around the destination with
 `square:getVehicleContainer()` and compares `Core.vehicleId`.
 
 **A room is a contract, and a set of stamps of it.** `registerRoom` takes the
-shape (`size`, `spawn`, `front`, `cab`, `generator`, `selfPowered`,
+shape (`size`, `spawn`, `front`, `cab`, `rear`, `generator`, `selfPowered`,
 `reservoir`, `baseWeight`) once, and a
 `locations` table saying every place on the map it is stamped. Two rooms whose
 *contract* differs are two registrations — the shipped map has two because one
@@ -3613,6 +3635,15 @@ cells are actually towns.
     `enterObject` command, and a context-menu option. `Slots.acquire` goes
     through `Core.roomsForHolder` and no longer assumes a vehicle.
 
+    **The menu option walks first now** (`Client.beginEnterObject`,
+    `PhunInteriorsEnterObjectAction` in `client_enter.lua`): vanilla's
+    `luautils.walkAdj` to a free square beside the clicked tile, then the
+    same `EntryDelay` action a vehicle gets. It used to send the request
+    straight from the menu, so a tent twenty squares away was entered on the
+    spot (reported 2026-11-28), and the server accepted any square within 10.
+    That is `OBJECT_REACH` = 3 in `server_commands.lua` now. Never run in
+    game.
+
     Two things changed underneath, and both are worth knowing before reading
     that code:
     - The occupancy field `adminPort` is now **`noVehicle`**. Five sites read
@@ -3996,18 +4027,45 @@ cells are actually towns.
       PhunTaxi's `sendTo` out of the arrival room is a teleport it does not
       gate. Whatever PhunTaxi does with that refusal is its own question.
 
-20. **The lock check has never run in game.** Reported by a player: a locked
-    vehicle's interior was open to anybody, which made the room a way past
-    the vehicle's own locks. `Core.vehicleLockAllows` in `boarding.lua` now
-    refuses entry unless vanilla would let you into the cab -- the key, the
-    key in the door, `VehicleEasyUse`, or any non-hood door open, unlocked
-    or missing, or any window open, smashed or missing. That is
-    `VehicleUtils.CheckForUnlockedDoorsWindows`, written out because it
-    calls a doorless trailer locked. Called by `Transit.canEnter` and
-    `Client.beginEnter`; `EntryNeedsUnlocked` turns it off. `locks_spec.lua`
-    covers the rule. What it cannot see: whether `haveThisKeyId` finds a key
-    on a keyring, and whether a KI5 caravan's doors are real lockable door
-    parts or it reads as doorless and is never locked.
+20. **Which way in, and its lock, has never run in game in its current
+    form.** Reported by a player: a locked vehicle's interior was open to
+    anybody. Three fixes on 2026-11-28 each found the same shape of fault,
+    a lock somewhere else on the vehicle answering for the one in front of
+    you: the trunk (vanilla's "Lock Doors", `ISLockDoors:complete`, locks
+    only `getPassengerDoor(seat)`; the trunk is a dashboard lock of its
+    own), any window (vanilla's hood helper counts them all), a seat with no
+    door, and finally the other door of a car whose near door was locked.
+    `VehicleEasyUse` was also an exemption, and it is not one: vanilla reads
+    it only when a door is created, and every debug scenario turns it on.
+
+    So it was redesigned around WHERE the player is (`Core.entryRoute`) and
+    asks only that way's lock (`Core.routeAllows`); see "Which way in" in
+    `boarding.lua`. At the rear boarding point: the trunk (`TrunkDoor`,
+    `DoorRear`, `TrunkDoorOpened`), and the room must have `rear` (new, on
+    by default, off for the four boats). At a side door boarding point
+    (campers, caravans, RVs, VW buses): that door, nothing asked of the
+    room. At a seat door of a rear-boarded vehicle, or seated: that seat's
+    door (no lock if seated), and the room must have `cab`. A door is open
+    when missing, open, unlocked, or its OWN `getChildWindow()` is missing,
+    open or smashed, which is `BaseVehicle.canUnlockDoor` from the bytecode.
+    The key, held or in the door, opens every way. `Core.planEntry` picks
+    where the client walks: for a rear-boarded vehicle whose room has both,
+    the trunk from behind the vehicle's middle and the nearest cab door in
+    front of it (raw distance measured a step van's cab door nearer from the
+    back half of its side, since a door point sits mid-body and the rear area
+    past the bumper); among doors the nearest, an open one winning a tie
+    within a square. Locks are otherwise tried on arrival, never used to
+    divert. The server passes the leased room;
+    the client every room the vehicle could get. Every lock decision logs
+    `lock: <script> let a player in | refused a player by the <route>
+    (seat n): <why>` at debug, the key included ("they carry the key"), so a
+    report of the wrong answer names its cause. The walk is always queued,
+    even from beside the way in, as vanilla's is: "at" is generous (2.5 of a
+    seat's door), and on a step van that meant nobody moved at all. `locks_spec.lua` and `boarding_spec.lua` cover it, and the
+    which-seat and seated-without-cab rules were each confirmed to fail
+    when broken. Unseen: whether `haveThisKeyId` finds a key on a keyring,
+    whether a KI5 caravan's passenger doors are lockable parts, and the
+    walk to a far cab door.
 
 21. **Closing the doors behind you has never run in game.** Every exit walks
     out through a door, so every visit found it standing open. Now

@@ -164,6 +164,29 @@ check("aboard a DIFFERENT vehicle is not", (Core.atBoardingPoint(caravan, standi
 
 check("the walk heads for the nearest door", Core.nearestVehicleDoor(van, standing(3, -1)), 1)
 
+-- ---------------------------------------------------------------------------
+-- Which way in somebody is at. What each way then asks is locks_spec's.
+-- ---------------------------------------------------------------------------
+
+local function route(vehicle, who)
+    local found = Core.entryRoute(vehicle, who)
+    if not found then
+        return "none"
+    end
+    return found.kind .. (found.seat and ("/" .. found.seat) or "")
+end
+
+check("at the van's TruckBed is the rear", route(van, standing(0.5, 4.5)), "rear")
+check("at the van's driver's door is the cab", route(van, standing(-2, -1)), "cab/0")
+check("at its passenger door, that seat", route(van, standing(2.3, -1)), "cab/1")
+check("in front of the van is no way in", route(van, standing(0, -6)), "none")
+local _, refusedAt = Core.entryRoute(van, standing(0, -6))
+check("and the refusal still points at the back", Core.boardingRefusal(refusedAt), "IGUI_PhunInteriors_BoardAtRear")
+check("in a seat of it is the seat", route(van, standing(0, 0, van)), "seat")
+check("at the caravan's side door is the door, not the cab", route(caravan, standing(3, 1)), "door/0")
+check("round the back of the caravan is no way in", route(caravan, standing(0, 4)), "none")
+check("a vehicle declaring nothing is anywhere", route(bare, standing(40, 40)), "anywhere")
+
 Core.settings.EntryAtBoardingPoint = false
 check("with the setting off nothing is asked", Core.boardingFor(caravan), nil)
 check("and everybody is at it", Core.atBoardingPoint(caravan, standing(0, 40)), true)

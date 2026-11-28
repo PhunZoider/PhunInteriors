@@ -7,6 +7,11 @@ local Core = PhunInteriors
 local Transit = require "PhunInteriors/transit"
 local Commands = {}
 
+-- How far from a world object's clicked square somebody may be to go in.
+-- walkAdj leaves them within 1.6 of its middle; the rest is for the server's
+-- copy of their position trailing the client's.
+local OBJECT_REACH = 3
+
 --- Find the vehicle a client claims to be interacting with, without trusting
 --- the client about which vehicle that is.
 local function nearPlayer(player, x, y)
@@ -136,9 +141,17 @@ Commands[Core.commands.enterObject] = function(player, args)
         return
     end
 
-    local dx, dy = args.x - player:getX(), args.y - player:getY()
-    if (dx * dx + dy * dy) > 100 then
-        Core.debugLn("rejected an object entry for a square too far from the player")
+    -- Beside it, the way the client's walkAdj leaves them: within 1.6 of the
+    -- clicked square's middle, plus slack for the server's copy of the
+    -- position. It was 10 squares, which let a client that skipped the walk
+    -- go in from across a field.
+    local dx, dy = args.x + 0.5 - player:getX(), args.y + 0.5 - player:getY()
+    if (dx * dx + dy * dy) > OBJECT_REACH * OBJECT_REACH then
+        Core.debugLn(string.format("refused an object entry from %.1f squares away", math.sqrt(dx * dx + dy * dy)))
+        Core.respond(player, Core.commands.notify, {
+            text = "IGUI_PhunInteriors_BoardingUnreachable",
+            warning = true
+        })
         return
     end
 

@@ -303,6 +303,10 @@ for my $id (sort keys %room) {
         w("        front = " . lua_str($front) . ",\n");
     }
     w("        cab = true,\n") if truthy($r->{cab});
+    # `rear` defaults ON like `reservoir`: only a room whose one door is its
+    # cab (the boats) says anything. It decides whether somebody at the trunk
+    # may come in; see "Which way in" in boarding.lua.
+    w("        rear = false,\n") if falsy($r->{rear});
     w("        selfPowered = true,\n") if truthy($r->{selfPowered});
 
     my ($gx, $gy, $gz) = map { trim($r->{$_}) } ("gen-x", "gen-y", "gen-z");

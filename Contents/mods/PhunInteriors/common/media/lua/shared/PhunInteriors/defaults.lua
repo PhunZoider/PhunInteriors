@@ -82,6 +82,7 @@ local function registerRooms()
         spawn = {x = 1, y = 1},
         front = "north",
         cab = true,
+        rear = false,
         generator = {x = 1, y = 17, z = 0},
         locations = {
             [0] = {23567, 12163, 0},
@@ -106,6 +107,7 @@ local function registerRooms()
         spawn = {x = 1, y = 2},
         front = "south",
         cab = true,
+        rear = false,
         generator = {x = 1, y = 17, z = 0},
         locations = {
             [0] = {23567, 12247, 0},
@@ -130,6 +132,7 @@ local function registerRooms()
         spawn = {x = 1, y = 1},
         front = "north",
         cab = true,
+        rear = false,
         generator = {x = 1, y = 17, z = 0},
         locations = {
             [0] = {23567, 12205, 0},
@@ -154,6 +157,7 @@ local function registerRooms()
         spawn = {x = 1, y = 5},
         front = "south",
         cab = true,
+        rear = false,
         generator = {x = 1, y = 17, z = 0},
         locations = {
             [0] = {23567, 12121, 0},

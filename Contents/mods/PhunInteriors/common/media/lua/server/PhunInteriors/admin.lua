@@ -437,6 +437,7 @@ local function contractOf(room)
         spawn = {x = room.spawn.x, y = room.spawn.y},
         front = room.front,
         cab = room.cab and true or false,
+        rear = room.rear ~= false,
         generator = room.generator and {
             x = room.generator.x,
             y = room.generator.y,
