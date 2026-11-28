@@ -104,6 +104,11 @@ PhunInteriors = {
         -- of arrived, and all it does is end the leash's arrival grace early;
         -- see Leash.checkOne.
         landed = "landed",
+        -- client -> server: "I was sent out and never got there". The engine
+        -- puts a player whose destination never loads back on the last real
+        -- square, which is the room they just left, and by then the occupancy
+        -- is gone. See Transit.notLanded.
+        notLanded = "notLanded",
         -- client -> server: "an admin is about to remove the vehicle with this
         -- id". A warning, not a claim; see Removal.watch.
         vehicleRemoving = "vehicleRemoving",

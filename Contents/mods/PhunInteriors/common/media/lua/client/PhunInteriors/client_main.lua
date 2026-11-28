@@ -424,8 +424,12 @@ local function rejoinVehicle(player, pending)
             -- server is the only side holding that.
             Core.debugLn("rejoin: no vehicle within " .. SEARCH_RADIUS .. " squares of " .. pending.x .. "," ..
                              pending.y .. " after " .. pending.seatTicks .. " ticks")
-            Core.dispatch(Core.commands.arrived, {}, player)
+            -- Stop holding BEFORE reporting. In single player dispatch is a
+            -- direct call, and a cab exit that finds nothing is put back
+            -- inside from within it: that teleport starts a new hold, and
+            -- stopping afterwards cleared the new one.
             stopHolding(player:getPlayerNum())
+            Core.dispatch(Core.commands.arrived, {}, player)
         end
         return
     end
@@ -510,14 +514,16 @@ local function rejoinVehicle(player, pending)
     -- charged to somebody else's vehicle. This is the direction of travel
     -- vanilla proves: clients send getId() up and servers resolve it with
     -- getVehicleById, roughly thirty times in VehicleCommands.lua.
+    --
+    -- Hold released first, for the reason in the no-vehicle branch above: a
+    -- full cab is put back inside from within this call in single player.
+    stopHolding(player:getPlayerNum())
     Core.dispatch(Core.commands.arrived, {
         id = vehicle:getId(),
         -- Only meaningful for a cab exit, and the one thing the server cannot
         -- work out for itself: it did not have a loaded vehicle to ask.
         seated = seat ~= nil
     }, player)
-
-    stopHolding(player:getPlayerNum())
 end
 
 local function holdOne(player, pending)
@@ -564,6 +570,18 @@ local function holdOne(player, pending)
             tostring(pending.x), tostring(pending.y), tostring(pending.z), square and "there" or "still nil",
             tostring(player:getX()), tostring(player:getY())))
         stopHolding(player:getPlayerNum())
+        -- Going out, the engine now puts them back on the last real square,
+        -- which is the room. The server cleared the occupancy when it sent
+        -- them and we cleared "inside", so they would stand there with no
+        -- leash and no "Step outside" until a relog. Say so, with where we
+        -- actually are, and let the server re-seat them in the room.
+        if not pending.inside then
+            Core.dispatch(Core.commands.notLanded, {
+                x = player:getX(),
+                y = player:getY(),
+                z = player:getZ()
+            }, player)
+        end
         return
     end
 

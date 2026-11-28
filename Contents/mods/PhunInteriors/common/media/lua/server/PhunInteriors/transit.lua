@@ -2306,6 +2306,72 @@ function Transit.sweepArrivals()
     end
 end
 
+--- A player we sent out whose teleport never landed.
+--
+-- Transit.leave clears the occupancy when it SENDS the player, not when they
+-- arrive, and the client clears "inside" at the same moment. When the
+-- destination square never loads within the client's hold, the engine puts
+-- the player back on the last square that existed, which is the room. They
+-- are then standing in it with no occupancy, so no leash, no "Step outside"
+-- and no containment, and nothing noticed until a relog ran Transit.recover.
+-- Reported 2026-11-23 as "exiting reloads the interior and takes away the
+-- option to leave".
+--
+-- So the client says so, and this puts them back on the books where they
+-- stand. Only into the lease they were just sent out of: the position is the
+-- client's, and Transit.recover alone would take any lease whose box it
+-- falls in, which would let a client name somebody else's room and be
+-- ejected to that vehicle. With no paperwork (an admin port) only the
+-- server's own copy of the position is asked.
+function Transit.notLanded(player, at)
+    local key = Core.playerKey(player)
+    local record = pendingArrivals[key]
+    local occupancy = Core.occupants[key]
+
+    if not occupancy then
+        local holder = record and (record.vehicleId or record.holder)
+        local where = nil
+        if holder then
+            local assignment = Slots.find(holder)
+            local room = assignment and Core.rooms[assignment.room]
+            local bounds = room and Core.slotBounds(room, assignment.index)
+            if bounds then
+                if at and Core.inBounds(bounds, at.x, at.y, at.z) then
+                    where = at
+                elseif Core.inBounds(bounds, player:getX(), player:getY(), player:getZ()) then
+                    where = {x = player:getX(), y = player:getY(), z = player:getZ()}
+                end
+            end
+        elseif not record then
+            where = {x = player:getX(), y = player:getY(), z = player:getZ()}
+        end
+
+        if where and Transit.recover(player, where) then
+            occupancy = Core.occupants[key]
+            -- The server's copy of their position may still be the
+            -- destination they never reached; without a grace the leash
+            -- would read that as a breach and send them straight out again.
+            occupancy.graceUntil = getTimestampMs() + 6000
+            occupancy.landed = nil
+            pendingArrivals[key] = nil
+            Core.logLn(string.format("%s was sent out but never landed; back inside %s#%s at %s,%s,%s",
+                tostring(key), tostring(occupancy.room), tostring(occupancy.index),
+                tostring(where.x), tostring(where.y), tostring(where.z)))
+        else
+            Core.logLn(string.format("%s was sent out but never landed, and is not in the room they left " ..
+                "(client at %s,%s,%s, server at %s,%s,%s)", tostring(key),
+                tostring(at and at.x), tostring(at and at.y), tostring(at and at.z),
+                tostring(player:getX()), tostring(player:getY()), tostring(player:getZ())))
+        end
+    end
+
+    Core.respond(player, Core.commands.state, {
+        inside = occupancy ~= nil,
+        noExit = occupancy and occupancy.noExit or nil
+    })
+    return occupancy ~= nil
+end
+
 --- Is this player currently inside one of our rooms?
 function Transit.occupancyOf(player)
     return Core.occupants[Core.playerKey(player)]

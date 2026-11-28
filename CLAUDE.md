@@ -4304,6 +4304,21 @@ cells are actually towns.
       tenant getting in through a shared lease or a cab bounce while the boot
       log says every room is refused.
 
+32. **An exit whose teleport never lands has never run in game.** Reported
+    2026-11-23: "exiting refreshes the map and reloads the interior and takes
+    away the option to leave". `Transit.leave` clears the occupancy when it
+    sends the player, and `Client.teleport` clears "inside" at once, so when
+    the destination never loads within `HOLD_TICKS` and the engine puts the
+    player back on the last real square, the room, they stand there with no
+    leash and no "Step outside" until a relog runs `Transit.recover`. Now the
+    client's give-up sends `notLanded` with its position and
+    `Transit.notLanded` recovers them, only into the lease they were just
+    sent out of, with a teleport's grace. Why the destination never loaded is
+    NOT answered: the log line to ask for is `teleport: gave up after`, which
+    names the square. Separately, `rejoinVehicle` released its hold after
+    `dispatch(arrived)`, which in single player is synchronous, so a cab-full
+    bounce lost the hold taking it back inside. It releases first now.
+
 ## v2, deliberately not in v1
 
 The siege/breach system, a fuel penalty for load, and the purpose-built map.

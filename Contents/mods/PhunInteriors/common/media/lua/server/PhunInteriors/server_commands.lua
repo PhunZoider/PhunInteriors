@@ -175,6 +175,16 @@ Commands[Core.commands.arrived] = function(player, args)
     Transit.arrived(player, tonumber(args and args.id), args and args.seated)
 end
 
+-- The player was sent out and the destination never loaded. See
+-- Transit.notLanded, which only trusts the position for the lease they left.
+Commands[Core.commands.notLanded] = function(player, args)
+    local at = nil
+    if args and type(args.x) == "number" and type(args.y) == "number" and type(args.z) == "number" then
+        at = {x = args.x, y = args.y, z = args.z}
+    end
+    Transit.notLanded(player, at)
+end
+
 -- The player has landed INSIDE a room. Only a flag: the leash still has to see
 -- them inside the box itself before the grace ends, so a report that arrives
 -- ahead of the position update, or one that is simply false, changes nothing.
