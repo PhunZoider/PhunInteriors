@@ -244,10 +244,13 @@ end
 --   cab       standing at a seat's door of a vehicle boarded at the rear. You
 --             are getting in through the cab, so that seat has to be open to
 --             you and the room has to have a cab exit.
---   seat      already sitting in it. Past the locks by definition, but still
---             coming through the cab, so the room has to have a cab exit. This
---             is what keeps a driver out of the back of a plain van, which has
---             no way through.
+--   seat      already sitting in it. Past the locks by definition, and asks
+--             nothing of the room either: a seat and the interior are the same
+--             vehicle, so moving between them is an internal move. Requiring a
+--             cab exit here was tried on 2026-11-28 and shut the driver out of
+--             nearly every room on the map -- the prison bus, every camper,
+--             the VW buses and most vans have no `cab` -- reported the next
+--             day as a regression.
 --   anywhere  the vehicle has no boarding point (EntryAtBoardingPoint off, or
 --             it declares nothing). Any open way in will do.
 --
@@ -349,8 +352,7 @@ local function seatOpen(vehicle, seat)
     if part and part:getDoor() then
         return doorPasses(part)
     end
-    if vehicle:getPassengerPosition(seat, "outside") and
-        (not vehicle.isSeatInstalled or vehicle:isSeatInstalled(seat)) then
+    if vehicle:getPassengerPosition(seat, "outside") and (not vehicle.isSeatInstalled or vehicle:isSeatInstalled(seat)) then
         return "seat " .. seat .. " has no door"
     end
     return nil
@@ -411,22 +413,37 @@ end
 -- position when the request lands.
 function Core.entryRoute(vehicle, character)
     if character:getVehicle() == vehicle then
-        return {kind = "seat"}
+        return {
+            kind = "seat"
+        }
     end
     local point = Core.boardingFor(vehicle)
     if not point then
-        return {kind = "anywhere"}
+        return {
+            kind = "anywhere"
+        }
     end
     if Core.atBoardingPoint(vehicle, character) then
         if isRear(point) then
-            return {kind = "rear", point = point}
+            return {
+                kind = "rear",
+                point = point
+            }
         end
-        return {kind = "door", point = point, seat = Core.nearestVehicleDoor(vehicle, character)}
+        return {
+            kind = "door",
+            point = point,
+            seat = Core.nearestVehicleDoor(vehicle, character)
+        }
     end
     if isRear(point) then
         local seat, distance = seatNearest(vehicle, character:getX(), character:getY())
         if seat and distance <= DOOR_REACH then
-            return {kind = "cab", seat = seat, point = point}
+            return {
+                kind = "cab",
+                seat = seat,
+                point = point
+            }
         end
     end
     return nil, point
@@ -449,10 +466,7 @@ function Core.routeAllows(vehicle, character, route, roomIds, quiet)
     local kind = route and route.kind
 
     if kind == "seat" then
-        if roomsHave(rooms, "cab") then
-            return true
-        end
-        return false, "IGUI_PhunInteriors_NoCabEntry"
+        return true
     end
     if kind == "rear" and not roomsHave(rooms, "rear") then
         return false, "IGUI_PhunInteriors_NoRearEntry"
@@ -470,8 +484,8 @@ function Core.routeAllows(vehicle, character, route, roomIds, quiet)
             return
         end
         Core.debugLn("lock: " .. tostring(vehicle.getScriptName and vehicle:getScriptName()) .. " " .. verdict ..
-                         " by the " .. tostring(kind) .. (route.seat and (" (seat " .. route.seat .. ")") or "") ..
-                         ": " .. why)
+                         " by the " .. tostring(kind) .. (route.seat and (" (seat " .. route.seat .. ")") or "") .. ": " ..
+                         why)
     end
     local function open(why)
         say("let a player in", why)
@@ -570,7 +584,10 @@ function Core.planEntry(vehicle, character, roomIds)
         local scored = {}
         for _, entry in ipairs(routes) do
             local dx, dy = entry.x - cx, entry.y - cy
-            table.insert(scored, {route = entry.route, d = math.sqrt(dx * dx + dy * dy)})
+            table.insert(scored, {
+                route = entry.route,
+                d = math.sqrt(dx * dx + dy * dy)
+            })
         end
         if #scored == 0 then
             return nil
@@ -593,7 +610,12 @@ function Core.planEntry(vehicle, character, roomIds)
         local out = {}
         for _, door in ipairs(Core.vehicleDoors(vehicle)) do
             table.insert(out, {
-                route = {kind = kind, seat = door.seat, point = point, walk = true},
+                route = {
+                    kind = kind,
+                    seat = door.seat,
+                    point = point,
+                    walk = true
+                },
                 x = door.x,
                 y = door.y
             })
@@ -604,7 +626,11 @@ function Core.planEntry(vehicle, character, roomIds)
     local best
     if isRear(point) then
         local centre = vehicle:getAreaCenter(point.area)
-        local rear = roomsHave(rooms, "rear") and centre and {kind = "rear", point = point, walk = true}
+        local rear = roomsHave(rooms, "rear") and centre and {
+            kind = "rear",
+            point = point,
+            walk = true
+        }
         local cabs = roomsHave(rooms, "cab") and doorRoutes("cab") or {}
         if rear and #cabs > 0 then
             -- Which half: the player's offset from the vehicle's middle,
@@ -638,7 +664,10 @@ function Core.planEntry(vehicle, character, roomIds)
     end
     -- No way in this vehicle offers leads to the room: a rear-boarded vehicle
     -- whose room has neither a back nor a cab. routeAllows says which.
-    local _, why = Core.routeAllows(vehicle, character, {kind = "rear", point = point}, rooms)
+    local _, why = Core.routeAllows(vehicle, character, {
+        kind = "rear",
+        point = point
+    }, rooms)
     return nil, why or Core.boardingRefusal(point)
 end
 

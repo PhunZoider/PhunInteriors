@@ -13,11 +13,11 @@ vehicle means it has no room; [vehicles.md](vehicles.md) lists the ones that
 do.
 
 - **You get in by a way the room has.** At the back of a van or truck, if the
-  room has a back door, which nearly every one does. Through the cab, from a
-  front door or from a seat, only if the room has a way out into the cab (the
-  step vans, the ambulances, the RVs): a plain van's room has none, so you go
-  round the back. A caravan, camper or RV with a side door is entered by that
-  door. Your character walks to the way in first. If they cannot reach it,
+  room has a back door, which nearly every one does. From a front door, only
+  if the room has a way out into the cab (the step vans, the ambulances, the
+  RVs): a plain van's room has none, so you go round the back. A caravan,
+  camper or RV with a side door is entered by that door. Already sitting in
+  the vehicle, you can always go straight in. Your character walks to the way in first. If they cannot reach it,
   you are told so.
 - **It takes a moment**, and walking, running or aiming cancels it.
 - **Not with zombies close.** If one is within 10 squares when the action

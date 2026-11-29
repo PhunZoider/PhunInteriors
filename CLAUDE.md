@@ -858,13 +858,15 @@ vehicle and the *ground* is gated on motion. So a passenger can step into the
 back of a van doing forty, and step back out into a free seat, but nobody
 boards or leaves a moving vehicle from outside it.
 
-**But only through a room that leads to the cab.** Going from a seat into the
-interior needs `cab` on the room, as entering at a cab door does: a plain
-van's room has no way through, so its driver goes round the back like
-anybody else. That is an entry rule (`Core.routeAllows`, kind `"seat"`) and
-deliberately not an exit one: leaving a non-cab room while under way still
-takes a free seat rather than the road, so the two directions are not
-symmetrical. See "Which way in" in `boarding.lua`.
+**And through any room, `cab` or not.** On 2026-11-28 going from a seat
+into the interior was made to need `cab` on the room, as entering at a cab
+door does, on the reasoning that a plain van's room has no way through. It
+shut the driver out of nearly every room on the map -- the prison bus, every
+camper, the VW buses and most vans state no `cab` -- and was reported the
+next day as a regression, so it is gone: `Core.routeAllows` allows kind
+`"seat"` unconditionally. `cab` still gates entering at a seat's DOOR from
+outside, which is a different way in. Do not put the seat rule back without
+first giving `cab` to every room a driver should reach.
 
 `Core.vehicleMotionAllows` is the one implementation, shared, called by
 `Transit.canEnter` for authority and by `Client.beginEnter` so a refusal is
@@ -4044,8 +4046,10 @@ cells are actually towns.
     `DoorRear`, `TrunkDoorOpened`), and the room must have `rear` (new, on
     by default, off for the four boats). At a side door boarding point
     (campers, caravans, RVs, VW buses): that door, nothing asked of the
-    room. At a seat door of a rear-boarded vehicle, or seated: that seat's
-    door (no lock if seated), and the room must have `cab`. A door is open
+    room. At a seat door of a rear-boarded vehicle: that seat's door, and
+    the room must have `cab`. Seated: nothing at all, see "And through any
+    room" in Architecture (fixed 2026-11-29, after the cab rule shut
+    drivers out of the prison bus, campers and VW buses). A door is open
     when missing, open, unlocked, or its OWN `getChildWindow()` is missing,
     open or smashed, which is `BaseVehicle.canUnlockDoor` from the bytecode.
     The key, held or in the door, opens every way. `Core.planEntry` picks

@@ -252,13 +252,15 @@ check("door: the trunk does not open a side door", refuses(car, "door", 0, VAN),
 
 -- Already in a seat --------------------------------------------------------
 
-ok, why = Core.routeAllows(fakeVehicle(lockedCar()), stranger, {kind = "seat"}, VAN)
-check("seat: a plain van cannot be gone through from the cab", ok, false)
-check("and says so", why, "IGUI_PhunInteriors_NoCabEntry")
-check("seat: a room with a cab exit can, locks or no locks",
+-- A seat and the interior are the same vehicle, so a seated player goes in
+-- whatever exits the room has. Requiring `cab` here shut drivers out of the
+-- prison bus, every camper and the VW buses (reported 2026-11-29).
+check("seat: a plain van can be gone through from a seat, locks or no locks",
+    Core.routeAllows(fakeVehicle(lockedCar()), stranger, {kind = "seat"}, VAN), true)
+check("seat: so can a room with a cab exit",
     Core.routeAllows(fakeVehicle(lockedCar()), stranger, {kind = "seat"}, CAB), true)
-check("seat: no room at all means no cab exit",
-    (Core.routeAllows(fakeVehicle(lockedCar()), stranger, {kind = "seat"}, {})), false)
+check("seat: and a room with no back",
+    Core.routeAllows(fakeVehicle(lockedCar()), stranger, {kind = "seat"}, BOAT), true)
 
 -- Nowhere in particular ----------------------------------------------------
 
