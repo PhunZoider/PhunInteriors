@@ -2,8 +2,8 @@
 --
 -- The checks that matter: a zone already held is not registered twice, a
 -- missing one is, a refusal by registerZone is reported rather than counted as
--- healed (it returns a zone either way), and the `objects` global is left as
--- it was found, because vanilla's loader and other maps use the same name.
+-- healed (it returns a zone either way), and the file is read as text rather
+-- than run, because 42.23 refuses reloadLuaFile from a mod.
 local ROOT = os.getenv("PI_ROOT") or "."
 local stubs = dofile(ROOT .. "/Tests/lua/stubs.lua")
 stubs.install(ROOT)
@@ -21,17 +21,46 @@ local Zones = require "PhunInteriors/zones"
 local report = stubs.reporter()
 local check = report.check
 
--- The file on disk, as objects.lua would set the global
+-- The file on disk: a list of tables written out the way the map exporter
+-- writes objects.lua, or nil for no file. Every mod id asked for is recorded.
 local fileBody
-local exists = true
-function fileExists()
-    return exists
-end
-function reloadLuaFile()
-    if fileBody == "throw" then
-        error("bad entry")
+local askedFor = {}
+local function serialise(entries)
+    local out = {"-- exported", "objects = {"}
+    for _, e in ipairs(entries) do
+        local parts = {}
+        for _, k in ipairs({"name", "type", "x", "y", "z", "width", "height", "geometry"}) do
+            local v = e[k]
+            if v ~= nil then
+                parts[#parts + 1] = k .. " = " .. (type(v) == "string" and ('"' .. v .. '"') or tostring(v))
+            end
+        end
+        if e.points then
+            parts[#parts + 1] = "points = { 1, 2, 3, 4 }"
+        end
+        out[#out + 1] = "  { " .. table.concat(parts, ", ") .. " },"
     end
-    objects = fileBody
+    out[#out + 1] = "}"
+    return out
+end
+function getModFileReader(id, path)
+    table.insert(askedFor, id .. ":" .. path)
+    if fileBody == nil or id ~= "phuninteriors" then
+        return nil
+    end
+    local lines, i = serialise(fileBody), 0
+    return {
+        readLine = function()
+            i = i + 1
+            return lines[i]
+        end,
+        close = function()
+        end
+    }
+end
+-- What 42.23 does to a mod that calls it
+function reloadLuaFile()
+    error("LuaManager$GlobalObject.reloadLuaFile is not available to mods")
 end
 
 -- A meta grid holding a list of zones, and a registerZone that refuses what
@@ -86,15 +115,20 @@ check("reads the healable rectangles", #list, 3)
 check("leaves the objects global as found", objects, "theirs")
 check("copies the fields", list[3].x, 23552)
 
-fileBody = "throw"
-local none, err = Zones.read()
-check("a throwing file reads as nil", none, nil)
-check("and says why", err ~= nil, true)
-check("objects restored after a throw", objects, "theirs")
+check("reads our own map's file", askedFor[1], "phuninteriors:media/maps/phuninteriors/objects.lua")
 
-exists = false
-check("a missing file reads as nil", (Zones.read()), nil)
-exists = true
+askedFor = {}
+fileBody = nil
+local none, err = Zones.read()
+check("a missing file reads as nil", none, nil)
+check("and says why", err ~= nil, true)
+check("asks the dev build's id too", askedFor[2], "phuninteriorstest:media/maps/phuninteriors/objects.lua")
+
+local parsed = Zones.parse("--[[ a\n{ type = 'NoPower' } ]]\nobjects = {\n" ..
+                               "  { name = 'a', type = 'NoPower', x = 1, y = -2, z = 0, width = 3, height = 4 }," ..
+                               " -- { type = 'NoWater' }\n}")
+check("comments are not entries", #parsed, 1)
+check("single quotes and negatives", parsed[1].type .. parsed[1].y, "NoPower-2")
 
 -- healing
 fileBody = {A, B, C}

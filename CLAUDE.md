@@ -4125,18 +4125,26 @@ cells are actually towns.
     heal cannot live in `start()`.
 
     `server/PhunInteriors/zones.lua` runs on `OnLoadedMapZones`: it reads
-    our own `objects.lua` the way `metazoneHandler.lua` does (restoring the
-    `objects` global), takes the `NoPower`/`NoWater`/`NoPowerOrWater`
+    our own `objects.lua` as TEXT with `getModFileReader` and parses its flat
+    one-line tables, takes the `NoPower`/`NoWater`/`NoPowerOrWater`
     rectangles, tests each with `IsoMetaGrid.getZoneWithBoundsAndType`, and
     `registerZone`s what is missing. It asks again afterwards, because
     `registerZone` returns a zone even when it refuses one. Silent when
     nothing was missing. `zones_spec.lua` covers it, and the re-ask and the
     presence test were each confirmed to fail when removed. What it cannot
-    see: whether `reloadLuaFile` resolves our map path on a dedicated server
-    (PhunServer's diag does the same and works), whether a zone added after
+    see: whether `getModFileReader` finds the map folder on a dedicated
+    server, whether a zone added after
     `processZones` needs anything that pass would have done (a plain
     rectangle should not), and whether it is then saved into `map_zone.bin`
     or healed again every boot. Either is fine.
+    It used to RUN the file with `reloadLuaFile`, as `metazoneHandler.lua`
+    does, and 42.23 refuses that call from a mod: its body opens with
+    `LuaManager.disallowModCallers`, a `SecurityException` logged as an error
+    even inside a `pcall` (reported 2026-12-08 on the RC). `getModFileReader`
+    has no such check on 42.23 and exists before it, and looks in the mod's
+    version folder then `common`. It is asked for the live id and the dev
+    build's (`phuninteriorstest`, `phuninteriors_rusatest`). Never run in
+    game.
 
 23. **The map check is reported working in game (2026-10-16).** A room is
     coordinates, and

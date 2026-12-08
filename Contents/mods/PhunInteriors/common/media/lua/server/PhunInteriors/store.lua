@@ -2,6 +2,7 @@ if isClient() then
     return
 end
 require "PhunInteriors/core"
+require "PhunInteriors/tools"
 require "PhunInteriors/overrides"
 local Core = PhunInteriors
 local json = require "PhunInteriors/json"
@@ -11,7 +12,9 @@ Core.modules.store = Store
 -- ---------------------------------------------------------------------------
 -- The override file.
 --
--- One file, PhunInteriors.json, in the game's Lua folder -- beside
+-- One file, PhunInteriors.json, in the mod's storage folder (Zomboid/Lua
+-- before 42.23, Zomboid/mod_storage/phuninteriors/ from it; see tools.lua) --
+-- beside
 -- PhunMart_Shops.json and the rest, and reached with the same two calls,
 -- because an admin who already runs a Phun server knows where to look and what
 -- to expect. PhunMart splits its overrides across seven files, one per kind;
@@ -39,7 +42,7 @@ Store.FILE = "PhunInteriors.json"
 --- decode below would report it as malformed on every boot of a server that
 --- has never customised anything.
 local function readAll(filename)
-    local reader = getFileReader(filename, false)
+    local reader = Core.tools.storageReader(filename)
     if not reader then
         return nil
     end
@@ -61,6 +64,8 @@ end
 --- that starts stock and says so loudly.
 --- @return the number of rooms patched, and a list of complaints
 function Store.load()
+    -- 42.23: into mod storage before it is read. Nothing before 42.23.
+    Core.tools.migrateStorage({Store.FILE})
     local text = readAll(Store.FILE)
     if not text or text == "" then
         Core.debugLn("no " .. Store.FILE .. "; running the shipped registry")
@@ -111,9 +116,9 @@ function Store.save()
         return false, tostring(err)
     end
 
-    local writer = getFileWriter(Store.FILE, true, false)
+    local writer = Core.tools.storageWriter(Store.FILE)
     if not writer then
-        return false, "could not open " .. Store.FILE .. " for writing"
+        return false, "could not open " .. Core.tools.storagePath(Store.FILE) .. " for writing"
     end
     writer:write(text)
     writer:close()

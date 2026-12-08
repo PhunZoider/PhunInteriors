@@ -5,6 +5,7 @@ require "ISUI/ISCollapsableWindowJoypad"
 require "ISUI/ISComboBox"
 require "ISUI/ISTextEntryBox"
 require "PhunInteriors/ui/state"
+require "PhunInteriors/tools"
 local Core = PhunInteriors
 local ListPanel = require "PhunInteriors/ui/list_panel"
 
@@ -21,8 +22,9 @@ local ListPanel = require "PhunInteriors/ui/list_panel"
 -- an ordinary editor override and can be tested the moment it is made. The
 -- spawn and the clearing are server/PhunInteriors/bench.lua.
 --
--- What it adds is the record. Every decision is written to the game's Lua
--- folder on THIS machine, not the server's -- deliberately, since the files
+-- What it adds is the record. Every decision is written to the mod's storage
+-- folder (Zomboid/Lua before 42.23; see tools.storagePath) on THIS
+-- machine, not the server's -- deliberately, since the files
 -- are the author's working notes and the destination is Docs/pi-vehicles.csv:
 --
 --   PhunInteriors_bench.csv          the list to work through, read on Load.
@@ -76,7 +78,7 @@ local session = {
 ---------------------------------------------------------------------------
 
 local function readLines(name)
-    local reader = getFileReader(name, false)
+    local reader = Core.tools.storageReader(name)
     if not reader then
         return nil
     end
@@ -92,7 +94,7 @@ end
 
 --- Build the text first: getFileWriter truncates on open.
 local function writeText(name, text)
-    local writer = getFileWriter(name, true, false)
+    local writer = Core.tools.storageWriter(name)
     if not writer then
         return false
     end

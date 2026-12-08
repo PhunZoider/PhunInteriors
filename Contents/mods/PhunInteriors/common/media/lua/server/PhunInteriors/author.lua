@@ -2,6 +2,7 @@ if isClient() then
     return
 end
 require "PhunInteriors/registry"
+require "PhunInteriors/tools"
 local Core = PhunInteriors
 local Manifest = require "PhunInteriors/manifest"
 local Author = {}
@@ -577,7 +578,7 @@ function Author.emit(args)
     -- cleanly. It is a check now rather than a prerequisite.
     local safeName = s.id:gsub("[^%w]", "_")
     local path = "PhunInteriors_" .. safeName .. ".lua"
-    local file = getFileWriter(path, true, false)
+    local file = Core.tools.storageWriter(path)
     if not file then
         return {"could not open " .. path .. " for writing"}
     end
@@ -684,7 +685,7 @@ function Author.emit(args)
     line("end)")
     file:close()
 
-    return {"wrote " .. path .. " to your Zomboid/Lua folder",
+    return {"wrote " .. Core.tools.storagePath(path),
             string.format("%d location(s) registered; blueprints are captured in game, per slot, on first lease", wanted),
             "copy it into media/lua/server/PhunInteriors/blueprints/ and it registers itself on load"}
 end
